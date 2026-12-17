@@ -21,7 +21,6 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/svelte": "9.1.7",
-    "@astrojs/tailwind": "^6.0.2",
     "@expressive-code/core": "^0.44.4",
     "@expressive-code/plugin-collapsible-sections": "^0.44.4",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
@@ -34,6 +33,7 @@
     "@iconify/svelte": "^4.2.0",
     "@swup/astro": "^1.7.0",
     "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/vite": "^4.3.5",
     "astro": "7.5.2",
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.1.5",
@@ -58,7 +58,7 @@
     "sharp": "^0.34.5",
     "stylus": "^0.64.0",
     "svelte": "^5.61.1",
-    "tailwindcss": "^3.4.19",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "unist-util-visit": "^5.0.0"
   },
@@ -69,9 +69,7 @@
     "@types/hast": "^3.0.4",
     "@types/markdown-it": "^14.1.2",
     "@types/mdast": "^4.0.4",
-    "@types/sanitize-html": "^2.16.0",
-    "postcss-import": "^16.1.1",
-    "postcss-nesting": "^13.0.2"
+    "@types/sanitize-html": "^2.16.0"
   },
   "packageManager": "pnpm@9.14.4"
 }

@@ -1,7 +1,13 @@
-@import "./variables.styl";
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+	--font-sans: "Roboto", "sans-serif", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+@import "./variables.css";
 @import "./main.css";
 @import "./markdown.css";
-@import "./markdown-extend.styl";
+@import "./markdown-extend.css";
 @import "./transition.css";
 @import "./scrollbar.css";
 @import "./photoswipe.css";
