@@ -78,5 +78,11 @@
     "react": "^19.3.1",
     "subset-font": "^2.10.0"
   },
-  "packageManager": "pnpm@9.14.4"
+  "packageManager": "pnpm@9.14.4",
+  "pnpm": {
+    "overrides": {
+      "@takumi-rs/core": "2.23.1",
+      "@takumi-rs/helpers": "2.23.1"
+    }
+  }
 }
