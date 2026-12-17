@@ -7,7 +7,10 @@ import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import swup from "@swup/astro";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
+import astroTakumi from "astro-takumi";
 import { defineConfig } from "astro/config";
+import * as fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
@@ -16,7 +19,9 @@ import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
-import { expressiveCodeConfig } from "./src/config.ts";
+import { expressiveCodeConfig, siteConfig } from "./src/config.ts";
+import { OG_FONT_FAMILIES } from "./src/components/takumi/theme.ts";
+import { createOgRenderer } from "./src/og/renderer.tsx";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
@@ -24,6 +29,52 @@ import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
+
+const readFont = (path) => {
+	let cache;
+	return () => (cache ??= fs.readFileSync(path));
+};
+
+const ogFonts = [
+	{
+		name: OG_FONT_FAMILIES[0],
+		data: readFont(
+			fileURLToPath(
+				import.meta.resolve(
+					"@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-wght-normal.woff2",
+				),
+			),
+		),
+	},
+	{
+		name: OG_FONT_FAMILIES[1],
+		data: readFont(
+			fileURLToPath(
+				import.meta.resolve(
+					"@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+				),
+			),
+		),
+	},
+	{
+		name: OG_FONT_FAMILIES[2],
+		data: readFont(
+			fileURLToPath(
+				new URL("./public/fonts/MiSansVF-subset.woff2", import.meta.url),
+			),
+		),
+	},
+	{
+		name: OG_FONT_FAMILIES[3],
+		data: readFont(
+			fileURLToPath(
+				import.meta.resolve(
+					"@fontsource-variable/cascadia-code/files/cascadia-code-latin-wght-normal.woff2",
+				),
+			),
+		),
+	},
+];
 
 // https://astro.build/config
 export default defineConfig({
@@ -100,6 +151,20 @@ export default defineConfig({
 			}
 		}),
 		svelte(),
+		astroTakumi({
+			options: {
+				fonts: ogFonts,
+				fontFamilies: [...OG_FONT_FAMILIES],
+				format: "png",
+				verbose: true,
+			},
+			render: createOgRenderer({
+				siteSubtitle: siteConfig.subtitle,
+				bannerImagePath: fileURLToPath(
+					new URL("./src/assets/images/banner.avif", import.meta.url),
+				),
+			}),
+		}),
 		sitemap(),
 	],
 	markdown: {
