@@ -25,6 +25,7 @@ interface Props {
 	updatedTime?: Date;
 	category?: string;
 	tags?: string[];
+	markdownUrl?: string;
 	headings?: MarkdownHeading[];
 }
 
@@ -38,6 +39,7 @@ const {
 	updatedTime,
 	category,
 	tags,
+	markdownUrl,
 	headings = [],
 } = Astro.props;
 const hasBannerCredit =
@@ -50,7 +52,7 @@ const mainPanelTop = siteConfig.banner.enable
 ---
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle}
-	publishedTime={publishedTime} updatedTime={updatedTime} category={category} tags={tags}>
+	publishedTime={publishedTime} updatedTime={updatedTime} category={category} tags={tags} markdownUrl={markdownUrl}>
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>

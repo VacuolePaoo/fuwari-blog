@@ -32,6 +32,7 @@ interface Props {
 	updatedTime?: Date;
 	category?: string;
 	tags?: string[];
+	markdownUrl?: string;
 }
 
 let {
@@ -44,6 +45,7 @@ let {
 	updatedTime,
 	category,
 	tags = [],
+	markdownUrl,
 } = Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
@@ -86,6 +88,9 @@ const favicons: Favicon[] =
 const sitemapUrl = new URL(url("/sitemap-index.xml"), siteURL).href;
 const rssUrl = new URL(url("/rss.xml"), siteURL).href;
 const atomUrl = new URL(url("/atom.xml"), siteURL).href;
+const markdownHref = markdownUrl
+	? new URL(markdownUrl, siteURL).href
+	: undefined;
 
 const bannerOffsetByPosition = {
 	top: `${BANNER_HEIGHT_EXTEND}vh`,
@@ -193,6 +198,7 @@ const bannerOffset =
 		<link rel="sitemap" type="application/xml" title="Sitemap" href={sitemapUrl} />
 		<link rel="alternate" type="application/rss+xml" title={`${siteConfig.title} RSS`} href={rssUrl} />
 		<link rel="alternate" type="application/atom+xml" title={`${siteConfig.title} Atom`} href={atomUrl} />
+		{markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
 
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
