@@ -4,6 +4,9 @@ dist/
 # generated types
 .astro/
 
+# generated font subsets
+public/fonts/
+
 # dependencies
 node_modules/
 

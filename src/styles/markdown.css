@@ -1,4 +1,6 @@
 .custom-md {
+    font-weight: var(--font-weight-normal);
+
     h1 {
         @apply text-3xl;
     }
@@ -37,7 +39,7 @@
     code {
         @apply bg-[var(--inline-code-bg)] text-[var(--inline-code-color)] px-1 py-0.5 rounded-md overflow-hidden;
 
-        font-family: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+        font-family: var(--font-mono);
         &:before {
             content:none;
         }
@@ -119,3 +121,22 @@
     }
     
 }
+
+.custom-md h1 { font-weight: var(--font-weight-extrabold); }
+.custom-md h2 { font-weight: var(--font-weight-bold); }
+.custom-md h3,
+.custom-md h4,
+.custom-md h5,
+.custom-md h6 { font-weight: var(--font-weight-semibold); }
+.custom-md h1 strong,
+.custom-md h2 strong,
+.custom-md h3 strong,
+.custom-md h4 strong,
+.custom-md h5 strong,
+.custom-md h6 strong { font-weight: inherit; }
+.custom-md strong,
+.custom-md b { font-weight: var(--font-weight-bold); }
+.custom-md th,
+.custom-md dt { font-weight: var(--font-weight-semibold); }
+.custom-md :not(pre) > code { font-weight: var(--font-weight-medium); }
+.custom-md pre code { font-weight: 400; }

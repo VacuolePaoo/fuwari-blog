@@ -1,0 +1,7 @@
+@font-face {
+	font-family: "MiSans VF";
+	font-style: normal;
+	font-weight: 150 700;
+	font-display: swap;
+	src: url("/fonts/MiSansVF-subset.woff2") format("woff2");
+}

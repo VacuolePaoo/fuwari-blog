@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   margin-bottom: -0.9rem;
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
 }
 .custom-md blockquote.admonition .bdm-title:before {
   content: ' ';
@@ -121,7 +121,7 @@ a.card-github .gc-titlebar {
   margin-bottom: 0.5rem;
   color: var(--tw-prose-headings);
   font-size: 1.25rem;
-  font-weight: 500;
+  font-weight: var(--font-weight-semibold);
 }
 a.card-github .gc-titlebar .gc-titlebar-left {
   display: flex;
@@ -129,10 +129,10 @@ a.card-github .gc-titlebar .gc-titlebar-left {
   gap: 0.5rem;
 }
 a.card-github .gc-titlebar .gc-repo {
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
 }
 a.card-github .gc-titlebar .gc-owner {
-  font-weight: 300;
+  font-weight: var(--font-weight-normal);
   position: relative;
   display: flex;
   flex-flow: row nowrap;
@@ -152,7 +152,7 @@ a.card-github .gc-titlebar .gc-avatar {
 a.card-github .gc-description {
   margin-bottom: 0.7rem;
   font-size: 1rem;
-  font-weight: 300;
+  font-weight: var(--font-weight-normal);
   line-height: 1.5rem;
   color: var(--tw-prose-body);
 }
@@ -170,7 +170,7 @@ a.card-github .gc-stars,
 a.card-github .gc-forks,
 a.card-github .gc-license,
 a.card-github .github-logo {
-  font-weight: 500;
+  font-weight: var(--font-weight-semibold);
   font-size: 0.875rem;
   opacity: 0.9;
 }
