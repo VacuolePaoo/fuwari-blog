@@ -7,33 +7,35 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
 const config = profileConfig;
 ---
 <div class="card-base p-3">
-    <a aria-label="Go to About Page" href={url('/about/')}
-       class="group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3
-       max-w-[12rem] lg:max-w-none overflow-hidden rounded-xl active:scale-95">
-        <div class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
-        w-full h-full z-50 flex items-center justify-center">
-            <Icon name="fa6-regular:address-card"
-                  class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl">
-            </Icon>
-        </div>
-        <ImageWrapper src={config.avatar || ""} alt="Profile Image of the Author" class="mx-auto lg:w-full h-full lg:mt-0 "></ImageWrapper>
-    </a>
-    <div class="px-2">
-        <div class="font-heading font-bold text-xl text-center mb-1 dark:text-neutral-50 transition">{config.name}</div>
-        <div class="h-1 w-5 bg-[var(--primary)] mx-auto rounded-full mb-2 transition"></div>
-        <div class="text-center text-neutral-400 mb-2.5 transition">{config.bio}</div>
-        <div class="flex flex-wrap gap-2 justify-center mb-1">
-            {config.links.length > 1 && config.links.map(item =>
-                    <a rel="me" aria-label={item.name} href={item.url} target="_blank" class="btn-regular rounded-lg h-10 w-10 active:scale-90">
-                        <Icon name={item.icon} class="text-[1.5rem]"></Icon>
-                    </a>
-            )}
-            {config.links.length == 1 && <a rel="me" aria-label={config.links[0].name} href={config.links[0].url} target="_blank"
-                                            class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95">
-                <Icon name={config.links[0].icon} class="text-[1.5rem]"></Icon>
-                {config.links[0].name}
-            </a>}
+    <div class="flex items-start gap-3">
+        <a aria-label="Go to About Page" href={url('/about/')}
+           class="group block relative shrink-0 w-16 h-16 rounded-xl overflow-hidden active:scale-95">
+            <div class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
+            w-full h-full z-50 flex items-center justify-center">
+                <Icon name="fa6-regular:address-card"
+                      class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-2xl">
+                </Icon>
+            </div>
+            <ImageWrapper src={config.avatar || ""} alt="Profile Image of the Author" class="w-full h-full"></ImageWrapper>
+        </a>
+        <div class="flex-1 min-w-0 pt-0.5">
+            <div class="flex items-center font-heading font-bold text-xl mb-1 dark:text-neutral-50 transition">
+                <span class="w-1 h-5 rounded-full bg-[var(--primary)] mr-2 shrink-0 transition"></span>
+                <span class="min-w-0 break-words">{config.name}</span>
+            </div>
+            <div class="text-neutral-400 break-words transition">{config.bio}</div>
         </div>
     </div>
+    <div class="flex flex-wrap gap-2 justify-center mt-2.5 mb-1">
+        {config.links.length > 1 && config.links.map(item =>
+                <a rel="me" aria-label={item.name} href={item.url} target="_blank" class="btn-regular rounded-lg h-10 w-10 active:scale-90">
+                    <Icon name={item.icon} class="text-[1.5rem]"></Icon>
+                </a>
+        )}
+        {config.links.length == 1 && <a rel="me" aria-label={config.links[0].name} href={config.links[0].url} target="_blank"
+                                        class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95">
+            <Icon name={config.links[0].icon} class="text-[1.5rem]"></Icon>
+            {config.links[0].name}
+        </a>}
+    </div>
 </div>
-

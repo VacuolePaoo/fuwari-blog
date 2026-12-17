@@ -27,11 +27,13 @@
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
         display: inline-block;
-    
+        /* 预留底部虚线的边框高度，避免 hover 时行高增加导致下方内容位移 */
+        border-bottom: 1px dashed transparent;
+
         &:hover, &:active {
             @apply decoration-transparent;
             background: var(--btn-plain-bg-hover);
-            border-bottom: 1px dashed var(--link-hover);
+            border-bottom-color: var(--link-hover);
             text-decoration: none;
         }
     }

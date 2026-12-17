@@ -50,12 +50,14 @@ export const navBarConfig: NavBarConfig = {
 			external: true, // Show an external link icon and will open in a new tab
 		},
 	],
+	glass: false, // 是否开启导航栏半透明毛玻璃样式：true 开启，false 保持原来的不透明样式
 };
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/demo-avatar.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
 	name: "Lorem Ipsum",
 	bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+	birthYear: 2000, // 作者出生年份，归档页会根据年份显示当年的年龄
 	links: [
 		{
 			name: "Twitter",

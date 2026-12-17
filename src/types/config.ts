@@ -58,12 +58,14 @@ export type NavBarLink = {
 
 export type NavBarConfig = {
 	links: (NavBarLink | LinkPreset)[];
+	glass: boolean;
 };
 
 export type ProfileConfig = {
 	avatar?: string;
 	name: string;
 	bio?: string;
+	birthYear: number;
 	links: {
 		name: string;
 		url: string;
