@@ -5,7 +5,6 @@ import type {
 	ProfileConfig,
 	SiteConfig,
 } from "./types/config";
-import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "液泡",
@@ -40,17 +39,23 @@ export const siteConfig: SiteConfig = {
 };
 
 export const navBarConfig: NavBarConfig = {
+	brand: {
+		name: "液泡部落格", // 导航栏左侧名称，独立于站点标题
+		icon: "tabler:mood-sing", // 可省略图标，只显示名称
+	},
 	links: [
-		LinkPreset.Home,
-		LinkPreset.Archive,
-		LinkPreset.About,
 		{
-			name: "GitHub",
-			url: "https://github.com/saicaca/fuwari", // Internal links should not include the base path, as it is automatically added
-			external: true, // Show an external link icon and will open in a new tab
+			name: "归档",
+			url: "/archive/",
+			icon: "tabler:archive",
+		},
+		{
+			name: "关于",
+			url: "/about/",
+			icon: "tabler:lego",
 		},
 	],
-	glass: false, // 是否开启导航栏半透明毛玻璃样式：true 开启，false 保持原来的不透明样式
+	glass: false, // 导航栏毛玻璃样式
 };
 
 export const profileConfig: ProfileConfig = {

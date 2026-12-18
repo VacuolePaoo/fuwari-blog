@@ -44,20 +44,16 @@ export type Favicon = {
 	sizes?: string;
 };
 
-export enum LinkPreset {
-	Home = 0,
-	Archive = 1,
-	About = 2,
-}
-
 export type NavBarLink = {
 	name: string;
 	url: string;
 	external?: boolean;
+	icon?: string;
 };
 
 export type NavBarConfig = {
-	links: (NavBarLink | LinkPreset)[];
+	brand: Pick<NavBarLink, "name" | "icon">;
+	links: NavBarLink[];
 	glass: boolean;
 };
 

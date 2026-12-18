@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import { type NavBarLink } from "../../types/config";
+import type { NavBarLink } from "../../types/config";
 import { url } from "../../utils/url-utils";
 
 interface Props {
@@ -9,24 +9,14 @@ interface Props {
 
 const links = Astro.props.links;
 ---
-<div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
+<div id="nav-menu-panel" class="float-panel float-panel-closed absolute right-4 min-w-36 p-2 md:hidden [&.float-panel-closed]:invisible">
     {links.map((link) => (
-        <a href={link.external ? link.url : url(link.url)} class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
-            hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
-        "
+        <a href={link.external ? link.url : url(link.url)}
            target={link.external ? "_blank" : null}
+           class="btn-plain !justify-start min-h-[44px] gap-2.5 rounded-lg px-3 py-2 font-bold"
         >
-            <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">
-                {link.name}
-            </div>
-            {!link.external && <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition text-[1.25rem] text-[var(--primary)]"
-            >
-            </Icon>}
-            {link.external && <Icon name="fa6-solid:arrow-up-right-from-square"
-                  class="transition text-[0.75rem] text-black/25 dark:text-white/25 -translate-x-1"
-            >
-            </Icon>}
+            {link.icon && <Icon name={link.icon} aria-hidden="true" class="size-[1.375rem] shrink-0" />}
+            {link.name}
         </a>
     ))}
 </div>
