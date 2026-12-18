@@ -1,33 +1,12 @@
-const OG_LOCALES: Record<string, string> = {
-	en: "en_US",
-	zh: "zh_CN",
-	zh_CN: "zh_CN",
-	zh_TW: "zh_TW",
-	ja: "ja_JP",
-	ko: "ko_KR",
-	es: "es_ES",
-	th: "th_TH",
-	vi: "vi_VN",
-	tr: "tr_TR",
-	id: "id_ID",
-};
+export const DEFAULT_LANG = "zh-CN";
 
-export function toHtmlLang(lang: string): string {
-	return lang.trim().replace(/_/g, "-");
+export function toHtmlLang(lang?: string): string {
+	return lang?.trim().replace(/_/g, "-") || DEFAULT_LANG;
 }
 
 export function toOgLocale(lang: string): string {
-	const normalized = lang.trim().replace(/-/g, "_");
-	const exact = Object.entries(OG_LOCALES).find(
-		([key]) => key.toLowerCase() === normalized.toLowerCase(),
-	);
-	if (exact) return exact[1];
-
-	const [base, region] = normalized.split("_");
-	const mapped = OG_LOCALES[base?.toLowerCase() ?? ""];
-	if (mapped && !region) return mapped;
-	if (base && region) return `${base.toLowerCase()}_${region.toUpperCase()}`;
-	return mapped ?? normalized;
+	const { language, region } = new Intl.Locale(lang).maximize();
+	return region ? `${language}_${region}` : language;
 }
 
 export function getOgImageUrl(
