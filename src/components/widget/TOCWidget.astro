@@ -1,0 +1,20 @@
+---
+import type { MarkdownHeading } from "astro";
+import TOC from "./TOC.astro";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	headings?: MarkdownHeading[];
+	class?: string;
+	style?: string;
+}
+
+const { headings = [], class: className, style } = Astro.props;
+---
+<WidgetLayout id="toc-widget" name="目录" isCollapsed={false} class={className} style={style}>
+    <div id="toc-inner-wrapper" class="relative isolate w-full toc-scroll-area overflow-x-hidden overflow-y-auto hide-scrollbar">
+        <div id="toc" class="w-full">
+            <TOC headings={headings}></TOC>
+        </div>
+    </div>
+</WidgetLayout>
