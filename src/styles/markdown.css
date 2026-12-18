@@ -71,20 +71,21 @@
         opacity: 1;
     }
 
-    .copy-btn-icon {
-        @apply absolute top-1/2 left-1/2 transition -translate-x-1/2 -translate-y-1/2 w-4 h-4 fill-white pointer-events-none;
+    .copy-btn::before, .copy-btn::after {
+        content: "";
+        @apply absolute size-4 transition-opacity pointer-events-none;
     }
-    .copy-btn .copy-icon {
-        @apply opacity-100 fill-white dark:fill-white/75;
+    .copy-btn::before {
+        @apply icon-[tabler--copy] text-white dark:text-white/75;
     }
-    .copy-btn.success .copy-icon {
-        @apply opacity-0 fill-[var(--deep-text)]
+    .copy-btn::after {
+        @apply icon-[tabler--check] text-white opacity-0;
     }
-    .copy-btn .success-icon {
-        @apply opacity-0 fill-white;
+    .copy-btn.success::before {
+        @apply opacity-0;
     }
-    .copy-btn.success .success-icon {
-        @apply opacity-100
+    .copy-btn.success::after {
+        @apply opacity-100;
     }
 
     .expressive-code {
