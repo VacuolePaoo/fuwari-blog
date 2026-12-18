@@ -1,6 +1,4 @@
 ---
-import I18nKey from "../../i18n/i18nKey";
-import { i18n } from "../../i18n/translation";
 import { getCategoryList } from "../../utils/content-utils";
 import ButtonLink from "../control/ButtonLink.astro";
 import WidgetLayout from "./WidgetLayout.astro";
@@ -20,16 +18,19 @@ const className = Astro.props.class;
 const style = Astro.props.style;
 ---
 
-<WidgetLayout name={i18n(I18nKey.categories)} id="categories" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT}
+<WidgetLayout name="分类" id="categories" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT}
                 class={className} style={style}
 >
     {categories.map((c) =>
         <ButtonLink
             url={c.url}
             badge={String(c.count)}
-            label={`View all posts in the ${c.name.trim()} category`}
+            label={`查看「${c.name.trim()}」分类下的文章`}
         >
-            {c.name.trim()}
+            <span class="flex items-center gap-2">
+                <span aria-hidden="true" class="icon-[tabler--folder] size-4.5 shrink-0"></span>
+                <span class="truncate">{c.name.trim()}</span>
+            </span>
         </ButtonLink>
     )}
 </WidgetLayout>
