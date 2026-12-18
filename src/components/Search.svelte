@@ -1,137 +1,49 @@
 <script lang="ts">
-import { url } from "@utils/url-utils.ts";
-import { onMount } from "svelte";
-import type { SearchResult } from "@/global";
+import type { findPosts } from "@utils/search";
+import { onDestroy } from "svelte";
 
-let keywordDesktop = "";
-let keywordMobile = "";
-let result: SearchResult[] = [];
-let isSearching = false;
-let pagefindLoaded = false;
-let initialized = false;
+let keyword = "";
+let result: Awaited<ReturnType<typeof findPosts>> = [];
+let status = "";
+let timer: ReturnType<typeof setTimeout>;
+let revision = 0;
 
-const fakeResult: SearchResult[] = [
-	{
-		url: url("/"),
-		meta: {
-			title: "这是模拟搜索结果",
-		},
-		excerpt: "<mark>开发环境</mark>下无法使用全文搜索。",
-	},
-	{
-		url: url("/"),
-		meta: {
-			title: "如何测试搜索功能",
-		},
-		excerpt: "请运行 <mark>pnpm build && pnpm preview</mark>。",
-	},
-];
+function togglePanel() {
+	document
+		.getElementById("search-panel")
+		?.classList.toggle("float-panel-closed");
+}
 
-const togglePanel = () => {
-	const panel = document.getElementById("search-panel");
-	panel?.classList.toggle("float-panel-closed");
-};
-
-const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
-	const panel = document.getElementById("search-panel");
-	if (!panel || !isDesktop) return;
-
-	if (show) {
-		panel.classList.remove("float-panel-closed");
-	} else {
-		panel.classList.add("float-panel-closed");
-	}
-};
-
-const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
-	if (!keyword) {
-		setPanelVisibility(false, isDesktop);
-		result = [];
-		return;
-	}
-
-	if (!initialized) {
-		return;
-	}
-
-	isSearching = true;
-
-	try {
-		let searchResults: SearchResult[] = [];
-
-		if (import.meta.env.PROD && pagefindLoaded && window.pagefind) {
-			const response = await window.pagefind.search(keyword);
-			searchResults = await Promise.all(
-				response.results.map((item) => item.data()),
-			);
-		} else if (import.meta.env.DEV) {
-			searchResults = fakeResult;
-		} else {
-			searchResults = [];
-			console.error("Pagefind is not available in production environment.");
+function queueSearch(value: string, desktop: boolean) {
+	const current = ++revision;
+	clearTimeout(timer);
+	const term = value.trim();
+	if (desktop)
+		document
+			.getElementById("search-panel")
+			?.classList.toggle("float-panel-closed", !term);
+	result = [];
+	status = term ? "搜索中…" : "";
+	if (!term) return;
+	timer = setTimeout(async () => {
+		try {
+			const { findPosts } = await import("@utils/search");
+			const matches = await findPosts(term);
+			if (current !== revision) return;
+			result = matches;
+			status = matches.length ? "" : "未找到相关内容";
+		} catch (error) {
+			if (current !== revision) return;
+			console.error("Search failed", error);
+			status = "搜索加载失败，请重新输入重试";
 		}
+	}, 150);
+}
 
-		result = searchResults;
-		setPanelVisibility(result.length > 0, isDesktop);
-	} catch (error) {
-		console.error("Search error:", error);
-		result = [];
-		setPanelVisibility(false, isDesktop);
-	} finally {
-		isSearching = false;
-	}
-};
-
-onMount(() => {
-	const initializeSearch = () => {
-		initialized = true;
-		pagefindLoaded =
-			typeof window !== "undefined" &&
-			!!window.pagefind &&
-			typeof window.pagefind.search === "function";
-		console.log("Pagefind status on init:", pagefindLoaded);
-		if (keywordDesktop) search(keywordDesktop, true);
-		if (keywordMobile) search(keywordMobile, false);
-	};
-
-	if (import.meta.env.DEV) {
-		console.log(
-			"Pagefind is not available in development mode. Using mock data.",
-		);
-		initializeSearch();
-	} else {
-		document.addEventListener("pagefindready", () => {
-			console.log("Pagefind ready event received.");
-			initializeSearch();
-		});
-		document.addEventListener("pagefindloaderror", () => {
-			console.warn(
-				"Pagefind load error event received. Search functionality will be limited.",
-			);
-			initializeSearch(); // Initialize with pagefindLoaded as false
-		});
-
-		// Fallback in case events are not caught or pagefind is already loaded by the time this script runs
-		setTimeout(() => {
-			if (!initialized) {
-				console.log("Fallback: Initializing search after timeout.");
-				initializeSearch();
-			}
-		}, 2000); // Adjust timeout as needed
-	}
+onDestroy(() => {
+	clearTimeout(timer);
+	revision++;
 });
-
-$: if (initialized && keywordDesktop) {
-	(async () => {
-		await search(keywordDesktop, true);
-	})();
-}
-
-$: if (initialized && keywordMobile) {
-	(async () => {
-		await search(keywordMobile, false);
-	})();
-}
 </script>
 
 <!-- search bar for desktop view -->
@@ -140,7 +52,7 @@ $: if (initialized && keywordMobile) {
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
     <span aria-hidden="true" class="icon-[tabler--search] absolute size-5 pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></span>
-    <input placeholder="搜索" bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
+    <input placeholder="搜索" bind:value={keyword} on:focus={() => queueSearch(keyword, true)} on:input={(event) => queueSearch(event.currentTarget.value, true)}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
@@ -162,22 +74,25 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <span aria-hidden="true" class="icon-[tabler--search] absolute size-5 pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></span>
-        <input placeholder="搜索" bind:value={keywordMobile}
+        <input placeholder="搜索" bind:value={keyword} on:input={(event) => queueSearch(event.currentTarget.value, false)}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
                focus:w-60 text-black/50 dark:text-white/50"
         >
     </div>
 
     <!-- search results -->
+    {#if status}
+        <p role="status" class="px-3 py-2 text-sm text-50">{status}</p>
+    {/if}
     {#each result as item}
         <a href={item.url}
            class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block
        rounded-xl text-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
             <div class="transition text-90 inline-flex font-heading font-bold group-hover:text-[var(--primary)]">
-                {item.meta.title}<span aria-hidden="true" class="icon-[tabler--chevron-right] transition size-4 translate-x-1 my-auto text-[var(--primary)]"></span>
+                {item.title}<span aria-hidden="true" class="icon-[tabler--chevron-right] transition size-4 translate-x-1 my-auto text-[var(--primary)]"></span>
             </div>
             <div class="transition text-sm text-50">
-                {@html item.excerpt}
+                {#each item.parts as part, i}{#if i % 2}<mark>{part}</mark>{:else}{part}{/if}{/each}
             </div>
         </a>
     {/each}

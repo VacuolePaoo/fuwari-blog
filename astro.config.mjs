@@ -199,7 +199,6 @@ export default defineConfig({
 							className: ["anchor", "no-styling"],
 							ariaLabel: "跳转并复制此标题的链接",
 							title: "跳转并复制此标题的链接",
-							"data-pagefind-ignore": true,
 						},
 						content: {
 							type: "element",

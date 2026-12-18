@@ -4,7 +4,8 @@ import getReadingTime from "reading-time";
 
 export function remarkReadingTime() {
 	return (tree, { data }) => {
-		const textOnPage = toString(tree);
+		const textOnPage = tree.children.map((node) => toString(node)).join(" ");
+		data.astro.frontmatter.searchText = textOnPage.replace(/\s+/g, " ").trim();
 		const readingTime = getReadingTime(textOnPage);
 		data.astro.frontmatter.minutes = Math.max(
 			1,

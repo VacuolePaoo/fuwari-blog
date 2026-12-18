@@ -13,7 +13,7 @@ Một mẫu blog tĩnh được xây bằng [Astro](https://astro.build).
 - [x] Chế độ sáng / tối
 - [x] Màu sắc và biểu ngữ có thể tùy chỉnh được
 - [x] Thiết kế nhanh nhạy
-- [x] Có chức năng tìm kiếm với [Pagefind](https://pagefind.app/)
+- [x] Có chức năng tìm kiếm với [Orama](https://orama.com/)
 - [x] [Có các tính năng mở rộng của Markdown](https://github.com/saicaca/fuwari?tab=readme-ov-file#-markdown-extended-syntax)
 - [x] Có mục lục
 - [x] Nguồn cấp dữ liệu RSS

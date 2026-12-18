@@ -22,7 +22,7 @@ Template blog statis yang dibangun dengan [Astro](https://astro.build).
 - [x] Mode terang / gelap
 - [x] Warna tema & banner yang bisa dikustomisasi
 - [x] Desain responsif
-- [x] Fitur pencarian dengan [Pagefind](https://pagefind.app/)
+- [x] Fitur pencarian dengan [Orama](https://orama.com/)
 - [x] [Fitur markdown tambahan](#-markdown-sintaks-ekstensi)
 - [x] Daftar isi (Table of Contents)
 - [x] RSS feed

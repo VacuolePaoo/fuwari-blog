@@ -13,7 +13,7 @@
 - [x] โหมดสว่าง / โหมดมืด
 - [x] ปรับแต่งสีธีมและแบนเนอร์ได้
 - [x] Responsive design (หน้าตาเว็บปรับเปลี่ยนตามขนาดจอ)
-- [x] ฟังก์ชันการค้นหา ขับเคลื่อนด้วย [Pagefind](https://pagefind.app/)
+- [x] ฟังก์ชันการค้นหา ขับเคลื่อนด้วย [Orama](https://orama.com/)
 - [x] [คุณสมบัติเพิ่มเติมสำหรับมาร์กดาวน์](https://github.com/saicaca/fuwari/blob/main/docs/README.th.md#-markdown-extended-syntax)
 - [x] สารบัญ
 - [x] RSS feed

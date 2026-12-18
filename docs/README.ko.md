@@ -13,7 +13,7 @@
 - [x] 라이트 모드 / 다크 모드
 - [x] 사용자 정의 가능한 테마 색상 및 배너
 - [x] 반응형 디자인
-- [x] [Pagefind](https://pagefind.app/)를 이용한 검색 기능
+- [x] [Orama](https://orama.com/)를 이용한 검색 기능
 - [x] [Markdown 확장 기능](https://github.com/saicaca/fuwari?tab=readme-ov-file#-markdown-extended-syntax)
 - [x] 목차
 - [x] RSS 피드
