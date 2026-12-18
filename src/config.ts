@@ -41,7 +41,7 @@ export const siteConfig: SiteConfig = {
 export const navBarConfig: NavBarConfig = {
 	brand: {
 		name: "液泡部落格", // 导航栏左侧名称，独立于站点标题
-		icon: "tabler:mood-sing", // 可省略图标，只显示名称
+		// icon: "tabler:mood-sing",
 	},
 	links: [
 		{
@@ -59,27 +59,25 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "assets/images/demo-avatar.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
-	name: "Lorem Ipsum",
-	bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
-	birthYear: 2000, // 作者出生年份，归档页会根据年份显示当年的年龄
+	avatar: "https://dinoimg.236668.xyz/file/1771316681372_avatar.png", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
+	name: "VacuolePao",
+	bio: "一介书生，三尺微命。",
+	birthYear: 2009,
 	links: [
 		{
-			name: "Twitter",
-			icon: "fa6-brands:twitter", // Visit https://icones.js.org/ for icon codes
-			// You will need to install the corresponding icon set if it's not already included
-			// `pnpm add @iconify-json/<icon-set-name>`
-			url: "https://twitter.com",
+			name: "GitHub",
+			icon: "fa7-brands:github",
+			url: "https://github.com/vacuolepaoo",
 		},
 		{
-			name: "Steam",
-			icon: "fa6-brands:steam",
+			name: "BiliBili",
+			icon: "fa7-brands:bilibili",
 			url: "https://store.steampowered.com",
 		},
 		{
-			name: "GitHub",
-			icon: "fa6-brands:github",
-			url: "https://github.com/saicaca/fuwari",
+			name: "Discord",
+			icon: "fa7-brands:discord",
+			url: "https://dc.vacu.top/",
 		},
 	],
 };

@@ -187,7 +187,7 @@ a.card-github .github-logo {
 }
 a.card-github .github-logo:before {
   margin-right: 0;
-  @apply icon-[fa6-brands--github];
+  @apply icon-[fa7-brands--github];
 }
 a.card-github.fetch-waiting {
   pointer-events: none;

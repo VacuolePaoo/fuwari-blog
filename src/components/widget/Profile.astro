@@ -32,8 +32,8 @@ const links = config.links ?? [];
             {links.map(item => (
                 <a rel="me noopener" aria-label={item.name} href={item.url} target="_blank"
                    class:list={["btn-regular h-8 rounded-lg active:scale-95",
-                       links.length === 1 ? "gap-1.5 px-2.5 text-sm font-bold" : "w-8"]}>
-                    <Icon name={item.icon} class="text-lg" />
+                       links.length === 1 ? "gap-2 px-3 text-sm font-bold" : "w-8"]}>
+                    <Icon name={item.icon} class="text-xl" />
                     {links.length === 1 && item.name}
                 </a>
             ))}
