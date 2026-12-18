@@ -8,11 +8,16 @@ import "../styles/global.css";
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import HeadingLinks from "@components/misc/HeadingLinks.astro";
 import { profileConfig, siteConfig } from "@/config";
+import { getImage } from "astro:assets";
 import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_EXTEND,
 	BANNER_HEIGHT_HOME,
+	BANNER_IMAGE_QUALITY,
+	BANNER_IMAGE_SIZES,
+	BANNER_IMAGE_WIDTH,
+	BANNER_IMAGE_WIDTHS,
 	DARK_MODE,
 	DEFAULT_THEME,
 	LIGHT_MODE,
@@ -20,6 +25,7 @@ import {
 } from "../constants/constants";
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
+import { resolveLocalImage } from "../utils/image-utils";
 import { getOgImageUrl, toHtmlLang, toOgLocale } from "../utils/seo-utils";
 import { pathsEqual, url } from "../utils/url-utils";
 import "katex/dist/katex.css";
@@ -66,6 +72,38 @@ if (!banner || typeof banner !== "string" || banner.trim() === "") {
 banner = siteConfig.banner.src;
 
 const enableBanner = siteConfig.banner.enable;
+
+// Preload the banner image so it starts downloading before the body is parsed.
+// This prevents the entrance animation from running while the image is still loading.
+let bannerPreload: { src: string; srcSet?: string } | undefined;
+if (enableBanner) {
+	const bannerSrc = siteConfig.banner.src;
+	const isLocalBanner = !(
+		bannerSrc.startsWith("/") ||
+		bannerSrc.startsWith("http") ||
+		bannerSrc.startsWith("https") ||
+		bannerSrc.startsWith("data:")
+	);
+	if (isLocalBanner) {
+		const bannerImage = await resolveLocalImage(bannerSrc);
+		if (bannerImage) {
+			const optimized = await getImage({
+				src: bannerImage,
+				alt: "",
+				width: BANNER_IMAGE_WIDTH,
+				widths: BANNER_IMAGE_WIDTHS,
+				sizes: BANNER_IMAGE_SIZES,
+				quality: BANNER_IMAGE_QUALITY,
+			});
+			bannerPreload = {
+				src: optimized.src,
+				srcSet: optimized.srcSet.attribute || undefined,
+			};
+		}
+	} else {
+		bannerPreload = { src: bannerSrc.startsWith("/") ? url(bannerSrc) : bannerSrc };
+	}
+}
 
 const siteURL = Astro.site ?? new URL(Astro.url.origin);
 const canonicalURL = new URL(Astro.url.pathname, siteURL);
@@ -210,6 +248,16 @@ const bannerOffset =
 		<link rel="alternate" type="application/rss+xml" title={`${siteConfig.title} RSS`} href={rssUrl} />
 		<link rel="alternate" type="application/atom+xml" title={`${siteConfig.title} Atom`} href={atomUrl} />
 		{markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
+		{bannerPreload && (
+			<link
+				rel="preload"
+				as="image"
+				href={bannerPreload.src}
+				imagesrcset={bannerPreload.srcSet}
+				imagesizes={bannerPreload.srcSet ? BANNER_IMAGE_SIZES : undefined}
+				fetchpriority="high"
+			/>
+		)}
 
 	</head>
 	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
@@ -414,7 +462,33 @@ function showBanner() {
 		return;
 	}
 
-	banner.classList.remove('opacity-0', 'scale-105');
+	const reveal = () => {
+		// Wait one frame so the initial hidden state is painted before the transition starts
+		requestAnimationFrame(() => requestAnimationFrame(() => {
+			banner.classList.remove('opacity-0', 'scale-105');
+		}));
+	};
+
+	const image = banner.querySelector('img');
+	if (!image) {
+		reveal();
+		return;
+	}
+
+	// Wait until the banner image is loaded and decoded before playing the entrance animation,
+	// otherwise the animation can finish while the banner is still empty.
+	const imageReady = new Promise<void>((resolve) => {
+		if (image.complete) {
+			resolve();
+			return;
+		}
+		image.addEventListener('load', () => resolve(), { once: true });
+		image.addEventListener('error', () => resolve(), { once: true });
+	}).then(() => (image.decode ? image.decode().catch(() => {}) : undefined));
+
+	// Never leave the banner hidden forever if the image fails to load
+	const fallback = new Promise<void>((resolve) => setTimeout(resolve, 4000));
+	Promise.race([imageReady, fallback]).then(reveal);
 }
 
 function init() {
