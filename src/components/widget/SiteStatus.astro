@@ -1,0 +1,82 @@
+---
+import { siteConfig } from "../../config";
+import { getSiteStats } from "../../utils/site-stats";
+import { formatWords, uptime, weeklyActivity } from "../../utils/site-status";
+import WidgetLayout from "./WidgetLayout.astro";
+
+const { count, words, weekly } = await getSiteStats();
+const rows = [
+	{ label: "文章总数", icon: "icon-[tabler--book-2]", value: `${count} 篇` },
+	{
+		label: "总字数",
+		icon: "icon-[tabler--abc]",
+		value: formatWords(words),
+		title: `${words} 字`,
+	},
+	{
+		label: "运营时长",
+		icon: "icon-[tabler--calendar-time]",
+		value: uptime(siteConfig.startDate),
+		title: `始于 ${siteConfig.startDate}`,
+	},
+];
+const activity = weeklyActivity(weekly);
+const recent = Object.fromEntries(
+	activity.filter((week) => week.count).map((week) => [week.from, week.count]),
+);
+---
+
+<WidgetLayout name="状态" id="site-status" class="onload-animation" style="animation-delay: 150ms">
+    <site-status class="block px-2" data-start={siteConfig.startDate} data-weekly={JSON.stringify(recent)}>
+        <dl>
+            {rows.map(row => (
+                <div class="flex items-center justify-between h-9 gap-2">
+                    <dt class="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
+                        <span aria-hidden="true" class:list={[row.icon, "size-[1.3125rem] shrink-0"]}></span>
+                        {row.label}
+                    </dt>
+                    <dd class="font-bold tabular-nums text-[var(--btn-content)] dark:text-[var(--primary)]" title={row.title}>{row.value}</dd>
+                </div>
+            ))}
+        </dl>
+        <ol aria-label="最近 45 周发文量，右下角为本周" class="mx-[2px] mt-3 grid grid-cols-15 gap-[3px]">
+            {activity.map(({level, label}) => (
+                <li class="aspect-square rounded-[3px]" title={label} data-level={level}>
+                    <span class="sr-only">{label}</span>
+                </li>
+            ))}
+        </ol>
+    </site-status>
+</WidgetLayout>
+
+<style>
+    li {
+        background: color-mix(in oklab, var(--primary) var(--strength, 12%), var(--card-bg));
+    }
+    li[data-level="1"] { --strength: 38%; }
+    li[data-level="2"] { --strength: 58%; }
+    li[data-level="3"] { --strength: 78%; }
+    li[data-level="4"] { --strength: 100%; }
+    li:hover { outline: 1px solid var(--primary); }
+</style>
+
+<script>
+    import { uptime, weeklyActivity } from "../../utils/site-status";
+
+    // Keep the static page current even when no new articles have been published.
+    class SiteStatus extends HTMLElement {
+        connectedCallback() {
+            const duration = this.querySelector("dl > div:last-child dd");
+            if (duration && this.dataset.start) duration.textContent = uptime(this.dataset.start);
+            const weeks = weeklyActivity(JSON.parse(this.dataset.weekly ?? "{}"));
+            this.querySelectorAll("li").forEach((cell, index) => {
+                const { label, level } = weeks[index];
+                if (cell.title === label) return;
+                cell.title = label;
+                cell.dataset.level = String(level);
+                cell.querySelector("span")!.textContent = label;
+            });
+        }
+    }
+    if (!customElements.get("site-status")) customElements.define("site-status", SiteStatus);
+</script>

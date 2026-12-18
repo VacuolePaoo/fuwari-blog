@@ -3,6 +3,7 @@ import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
 export type SiteConfig = {
 	title: string;
 	subtitle: string;
+	startDate: string;
 
 	themeColor: {
 		hue: number;
@@ -50,7 +51,7 @@ export type ProfileConfig = {
 	name: string;
 	bio?: string;
 	birthYear: number;
-	links: {
+	links?: {
 		name: string;
 		url: string;
 		icon: string;
