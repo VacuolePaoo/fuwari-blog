@@ -59,7 +59,7 @@ function hidePanel() {
     <button aria-label="切换明暗模式" role="menuitem" class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="scheme-switch" onclick={toggleScheme} onmouseenter={showPanel}>
         <span aria-hidden="true" class="absolute icon-[tabler--sun-high] size-5" class:opacity-0={mode !== LIGHT_MODE}></span>
         <span aria-hidden="true" class="absolute icon-[tabler--moon] size-5" class:opacity-0={mode !== DARK_MODE}></span>
-        <span aria-hidden="true" class="absolute icon-[tabler--brightness-auto] size-5" class:opacity-0={mode !== AUTO_MODE}></span>
+        <span aria-hidden="true" class="absolute icon-[tabler--brightness] size-5" class:opacity-0={mode !== AUTO_MODE}></span>
     </button>
 
     <div id="light-dark-panel" class="hidden lg:block absolute transition float-panel-closed top-11 -right-2 pt-5" >
@@ -82,7 +82,7 @@ function hidePanel() {
                     class:current-theme-btn={mode === AUTO_MODE}
                     onclick={() => switchScheme(AUTO_MODE)}
             >
-                <span aria-hidden="true" class="icon-[tabler--brightness-auto] size-5 mr-3"></span>
+                <span aria-hidden="true" class="icon-[tabler--brightness] size-5 mr-3"></span>
                 跟随系统
             </button>
         </div>
