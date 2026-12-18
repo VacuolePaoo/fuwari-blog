@@ -67,7 +67,7 @@ image: ./cover.jpg
 tags: [Foo, Bar]
 category: Front-end
 draft: false
-lang: jp      # 仅当文章语言与 `config.ts` 中的网站语言不同时需要设置
+lang: ja      # 可选，默认简体中文（zh-CN），仅覆盖当前文章的语言声明。
 ---
 ```
 

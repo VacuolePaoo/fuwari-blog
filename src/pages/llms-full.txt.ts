@@ -1,6 +1,7 @@
 import { getCollection } from "astro:content";
 import { getSortedPosts } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { DEFAULT_LANG } from "@utils/seo-utils";
 import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
 import { siteConfig } from "@/config";
@@ -19,7 +20,7 @@ export async function GET(context: APIContext) {
 		`> ${siteConfig.subtitle}`,
 		"",
 		`- Site: ${absoluteUrl("/")}`,
-		`- Language: ${siteConfig.lang.replace(/_/g, "-")}`,
+		`- Language: ${DEFAULT_LANG}`,
 		`- Index: ${absoluteUrl("/llms.txt")}`,
 		"",
 		"---",

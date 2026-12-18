@@ -1,5 +1,6 @@
 import { getSortedPosts } from "@utils/content-utils";
 import { escapeXml, renderFeedContent } from "@utils/feed-utils";
+import { DEFAULT_LANG } from "@utils/seo-utils";
 import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
 import { profileConfig, siteConfig } from "@/config";
@@ -53,7 +54,7 @@ export async function GET(context: APIContext) {
 		.join("\n");
 
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${siteConfig.lang.replace(/_/g, "-")}">
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${DEFAULT_LANG}">
   <title>${escapeXml(siteConfig.title)}</title>
   <subtitle>${escapeXml(siteConfig.subtitle || "")}</subtitle>
   <link rel="self" type="application/atom+xml" href="${escapeXml(feedUrl)}" />

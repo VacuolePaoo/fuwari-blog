@@ -78,9 +78,8 @@ const pageTitle = title
 const ogTitle = title || `${siteConfig.title} - ${siteConfig.subtitle}`;
 const pageDescription =
 	description?.trim() || siteConfig.subtitle || pageTitle;
-const pageLang = lang || siteConfig.lang;
-const siteLang = toHtmlLang(pageLang);
-const ogLocale = toOgLocale(pageLang);
+const siteLang = toHtmlLang(lang);
+const ogLocale = toOgLocale(siteLang);
 const ogType = setOGTypeArticle ? "article" : "website";
 
 const favicons: Favicon[] =

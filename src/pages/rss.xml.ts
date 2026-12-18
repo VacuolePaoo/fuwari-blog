@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import { getSortedPosts } from "@utils/content-utils";
 import { renderFeedContent } from "@utils/feed-utils";
+import { DEFAULT_LANG } from "@utils/seo-utils";
 import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
 import { siteConfig } from "@/config";
@@ -19,6 +20,6 @@ export async function GET(context: APIContext) {
 			link: url(`/posts/${post.id}/`),
 			content: renderFeedContent(post.body),
 		})),
-		customData: `<language>${siteConfig.lang.replace(/_/g, "-")}</language>`,
+		customData: `<language>${DEFAULT_LANG}</language>`,
 	});
 }
