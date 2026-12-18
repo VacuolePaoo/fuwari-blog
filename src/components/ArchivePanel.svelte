@@ -1,8 +1,5 @@
 <script lang="ts">
 import { onMount } from "svelte";
-
-import I18nKey from "../i18n/i18nKey";
-import { i18n } from "../i18n/translation";
 import { getPostUrlBySlug } from "../utils/url-utils";
 
 export let tags: string[] = [];
@@ -33,14 +30,10 @@ interface Group {
 let groups: Group[] = [];
 
 function formatDate(date: Date) {
-	const month = (date.getMonth() + 1).toString().padStart(2, "0");
-	const day = date.getDate().toString().padStart(2, "0");
-	return `${month}-${day}`;
+	return `${date.getMonth() + 1}月${date.getDate()}日`;
 }
 
-function formatTag(tagList: string[]) {
-	return tagList.map((t) => `#${t}`).join(" ");
-}
+const maxVisibleTags = 3;
 
 onMount(async () => {
 	let filteredPosts: Post[] = sortedPosts;
@@ -90,9 +83,8 @@ onMount(async () => {
     {#each groups as group}
         <div>
             <div class="flex flex-row w-full items-center h-[3.75rem]">
-                <div class="w-[24%] md:w-[14%] flex items-baseline justify-end gap-1 transition whitespace-nowrap">
-                    <span class="text-xl md:text-2xl font-bold text-75 transition">{group.year}</span>
-                    <span class="text-xs md:text-sm font-medium text-50 transition">{group.year - birthYear} 岁</span>
+                <div class="w-[24%] md:w-[14%] text-right text-xl md:text-2xl font-bold text-75 transition">
+                    {group.year}
                 </div>
                 <div class="w-[12%] md:w-[10%]">
                     <div
@@ -100,8 +92,10 @@ onMount(async () => {
                   -outline-offset-[2px] z-50 outline-3"
                     ></div>
                 </div>
-                <div class="w-[64%] md:w-[61%] transition text-left text-50">
-                    {group.posts.length} {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
+                <div class="inline-flex items-center gap-2 rounded-full bg-[var(--btn-regular-bg)] px-3 py-1 text-xs md:text-sm font-medium text-75 whitespace-nowrap transition">
+                    <span>{group.year - birthYear} 岁</span>
+                    <span aria-hidden="true" class="h-3 w-px bg-[var(--line-divider)]"></span>
+                    <span>{group.posts.length} 篇文章</span>
                 </div>
             </div>
 
@@ -113,7 +107,7 @@ onMount(async () => {
                 >
                     <div class="flex flex-row justify-start items-center h-full">
                         <!-- date -->
-                        <div class="w-[24%] md:w-[14%] transition text-sm text-right text-50">
+                        <div class="w-[24%] md:w-[14%] transition text-sm text-right text-50 whitespace-nowrap">
                             {formatDate(post.data.published)}
                         </div>
 
@@ -131,19 +125,24 @@ onMount(async () => {
 
                         <!-- post title -->
                         <div
-                                class="w-[64%] md:max-w-[61%] md:w-[61%] text-left font-heading font-bold
+                                class="min-w-0 flex-1 text-left font-heading font-bold
                      group-hover:translate-x-1 transition-all group-hover:text-[var(--primary)]
-                     text-75 pr-8 whitespace-nowrap overflow-ellipsis overflow-hidden"
+                     text-75 pr-8 md:pr-3 truncate"
                         >
                             {post.data.title}
                         </div>
 
                         <!-- tag list -->
-                        <div
-                                class="hidden md:block md:w-[15%] text-left text-sm transition
-                     whitespace-nowrap overflow-ellipsis overflow-hidden text-30"
-                        >
-                            {formatTag(post.data.tags)}
+                        <div class="hidden md:flex max-w-[46%] items-center gap-1.5 pr-2 text-xs font-medium text-75">
+                            {#each post.data.tags.slice(0, maxVisibleTags) as tag}
+                                <span class="inline-flex min-w-0 items-center gap-0.5 rounded-md bg-[var(--btn-regular-bg)] px-1.5 py-1 transition" title={tag}>
+                                    <span aria-hidden="true" class="icon-[tabler--hash] size-3.5 shrink-0 text-[var(--primary)]"></span>
+                                    <span class="truncate">{tag}</span>
+                                </span>
+                            {/each}
+                            {#if post.data.tags.length > maxVisibleTags}
+                                <span class="shrink-0" title={post.data.tags.slice(maxVisibleTags).join("、")}>…</span>
+                            {/if}
                         </div>
                     </div>
                 </a>
