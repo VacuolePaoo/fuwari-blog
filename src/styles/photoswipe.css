@@ -10,3 +10,9 @@
 .pswp__button--close {
     @apply mr-4!;
 }
+.pswp__button--zoom .zoom-icon {
+    @apply icon-[tabler--zoom-in];
+}
+.pswp--zoomed-in .pswp__button--zoom .zoom-icon {
+    @apply icon-[tabler--zoom-out];
+}
