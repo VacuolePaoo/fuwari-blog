@@ -6,6 +6,7 @@ import "@fontsource-variable/cascadia-code/wght-italic.css";
 import "../styles/global.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import HeadingLinks from "@components/misc/HeadingLinks.astro";
 import { profileConfig, siteConfig } from "@/config";
 import {
 	AUTO_MODE,
@@ -205,6 +206,7 @@ const bannerOffset =
 		  data-overlayscrollbars-initialize
 	>
 		<ConfigCarrier></ConfigCarrier>
+		<HeadingLinks />
 		<slot />
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
@@ -257,6 +259,7 @@ import {
 } from 'overlayscrollbars';
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
+import { setupHeadingScroll } from "../utils/heading-scroll";
 import {
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_HOME,
@@ -415,6 +418,7 @@ function init() {
 init();
 
 const setup = () => {
+	setupHeadingScroll(window.swup);
 	// TODO: temp solution to change the height of the banner
 /*
 	window.swup.hooks.on('animation:out:start', () => {

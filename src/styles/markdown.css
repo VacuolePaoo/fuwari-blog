@@ -6,17 +6,52 @@
     }
 
     h1, h2, h3, h4, h5, h6 {
-        .anchor {
-            @apply transition! -m-0.5! ml-[0.2ch]! p-0.5! select-none! opacity-0! no-underline!;
+        scroll-margin-top: 1rem;
+
+        a.anchor {
+            @apply inline-grid place-items-center rounded-md select-none no-underline text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)];
+            margin-left: 0.25em;
+            padding: 0.1em;
+            margin-block: -0.1em;
+            vertical-align: -0.17em;
+
+            &::before, &::after, .anchor-icon {
+                grid-area: 1 / 1;
+                width: 1.1em;
+                height: 1.1em;
+                transition: transform 180ms ease-out, opacity 180ms ease-out;
+            }
 
             .anchor-icon {
-                @apply mx-[0.45ch]!;
+                @apply icon-[tabler--pin];
+            }
+            &::before {
+                content: "";
+                @apply icon-[tabler--check-filled];
+            }
+            &::after {
+                content: "";
+                @apply icon-[tabler--x-filled];
+            }
+
+            &[data-copy-state] .anchor-icon,
+            &:not([data-copy-state="success"])::before,
+            &:not([data-copy-state="error"])::after {
+                opacity: 0;
+                transform: scale(0.45);
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                &, &::before, &::after, .anchor-icon {
+                    transition: none;
+                }
             }
         }
 
-        &:hover {
-            .anchor {
-                @apply opacity-100!;
+        @media (hover: hover) {
+            &:not(:hover) a.anchor:not(:focus-visible, [data-copy-state]) {
+                opacity: 0;
+                transition-delay: 180ms;
             }
         }
     }

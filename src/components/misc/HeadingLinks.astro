@@ -1,0 +1,40 @@
+<span id="heading-link-status" class="sr-only" role="status"></span>
+
+<script>
+// Swup replaces the article, so listen once on the persistent document.
+const status = document.getElementById("heading-link-status");
+const attempts = new WeakMap<HTMLAnchorElement, symbol>();
+
+document.addEventListener("click", async (event) => {
+    if (!(event.target instanceof Element) || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const link = event.target.closest<HTMLAnchorElement>('.custom-md a.anchor[href^="#"]');
+    if (!link?.hash) return;
+
+    // Keep normal fragment navigation independent of clipboard permissions.
+    const url = new URL(import.meta.env.SITE ?? location.origin);
+    url.pathname = location.pathname;
+    url.hash = link.hash;
+
+    const attempt = Symbol();
+    attempts.set(link, attempt);
+    let result: "success" | "error";
+    try {
+        await navigator.clipboard.writeText(url.href);
+        result = "success";
+    } catch {
+        result = "error";
+    }
+
+    if (!link.isConnected || attempts.get(link) !== attempt) return;
+    link.dataset.copyState = result;
+    if (status) status.textContent = result === "success" ? "标题链接已复制" : "标题链接复制失败";
+
+    window.setTimeout(() => {
+        if (attempts.get(link) !== attempt) return;
+        delete link.dataset.copyState;
+        attempts.delete(link);
+    }, 1600);
+});
+</script>

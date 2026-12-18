@@ -92,7 +92,9 @@ export default defineConfig({
 			// the default value `transition-` cause transition delay
 			// when the Tailwind class `transition-all` is used
 			containers: ["main", "#toc"],
-			smoothScrolling: true,
+			smoothScrolling: {
+				offset: (target) => Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0,
+			},
 			cache: true,
 			preload: true,
 			accessibility: true,
@@ -194,21 +196,19 @@ export default defineConfig({
 					{
 						behavior: "append",
 						properties: {
-							className: ["anchor"],
+							className: ["anchor", "no-styling"],
+							ariaLabel: "跳转并复制此标题的链接",
+							title: "跳转并复制此标题的链接",
+							"data-pagefind-ignore": true,
 						},
 						content: {
 							type: "element",
 							tagName: "span",
 							properties: {
 								className: ["anchor-icon"],
-								"data-pagefind-ignore": true,
+								ariaHidden: "true",
 							},
-							children: [
-								{
-									type: "text",
-									value: "#",
-								},
-							],
+							children: [],
 						},
 					},
 				],
