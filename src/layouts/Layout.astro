@@ -111,6 +111,16 @@ const bannerOffset =
 		<title>{pageTitle}</title>
 
 		<meta charset="UTF-8" />
+        {import.meta.env.DEV && (
+            <style is:inline>
+                @font-face {
+                    font-family: "MiSans VF";
+                    font-weight: 150 700;
+                    font-display: swap;
+                    src: url("/src/assets/fonts/MiSansVF.ttf") format("truetype");
+                }
+            </style>
+        )}
 		<meta name="description" content={pageDescription}>
 		<meta name="author" content={profileConfig.name}>
 		{setOGTypeArticle && tags.length > 0 && (

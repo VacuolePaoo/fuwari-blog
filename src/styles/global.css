@@ -8,7 +8,7 @@
 @theme {
 	--font-sans: "Inter Variable", "Inter", "MiSans VF", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	--font-heading: "Google Sans Flex Variable", "Google Sans Flex", "Inter Variable", "Inter", "MiSans VF", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	--font-mono: "Cascadia Code Variable", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+	--font-mono: "Cascadia Code Variable", "Cascadia Code", "MiSans VF", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 	--font-weight-normal: 370;
 	--font-weight-medium: 440;
 	--font-weight-semibold: 500;
@@ -16,7 +16,6 @@
 	--font-weight-extrabold: 600;
 	--font-weight-black: 630;
 }
-@import "./fonts.css";
 @import "./variables.css";
 @import "./main.css";
 @import "./markdown.css";

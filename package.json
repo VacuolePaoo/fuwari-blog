@@ -74,6 +74,8 @@
     "@types/mdast": "^4.0.4",
     "@types/react": "^19.3.4",
     "@types/sanitize-html": "^2.16.0",
+    "entities": "^9.0.0",
+    "fontkit": "^3.1.1",
     "react": "^19.3.1",
     "subset-font": "^2.10.0"
   },

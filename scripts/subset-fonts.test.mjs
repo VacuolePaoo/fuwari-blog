@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { create } from "fontkit";
+import { buildFontShards } from "./subset-fonts.mjs";
+
+test("MiSans covers nested pages, entities and client strings without overlapping ranges", async (t) => {
+	const dir = await mkdtemp(path.join(tmpdir(), "misans-test-"));
+	t.after(() => rm(dir, { recursive: true, force: true }));
+	await mkdir(path.join(dir, "posts", "nested"), { recursive: true });
+	const text = Array.from({ length: 260 }, (_, i) =>
+		String.fromCodePoint(0x4e00 + i),
+	).join("");
+	const pages = ["index.html", "posts/nested/index.html"];
+	await writeFile(path.join(dir, pages[0]), "<head></head>首页");
+	await writeFile(
+		path.join(dir, pages[1]),
+		`<head></head>首页${text}&#x84dd;莓派`,
+	);
+	await writeFile(path.join(dir, "client.js"), String.raw`"\u641c索"`);
+	const expected = new Set(`首页${text}蓝莓派搜索`);
+	const result = await buildFontShards(dir, "/blog/");
+	assert.deepEqual(result, { pages: 2, characters: expected.size, shards: 5 });
+	const seen = new Set();
+	for (const page of pages) {
+		const html = await readFile(path.join(dir, page), "utf8");
+		const href = html.match(/href="\/blog\/(fonts\/misans-[\da-f]+\.css)"/);
+		assert.ok(href);
+		if (page !== pages[0]) continue;
+		const css = await readFile(path.join(dir, href[1]), "utf8");
+		for (const [, file, ranges] of css.matchAll(
+			/url\("\.\/(.+?)"\).*?unicode-range:([^}]+)/g,
+		)) {
+			const font = create(await readFile(path.join(dir, "fonts", file)));
+			for (const range of ranges.split(",")) {
+				const [first, last = first] = range
+					.slice(2)
+					.split("-")
+					.map((x) => Number.parseInt(x, 16));
+				for (let cp = first; cp <= last; cp++) {
+					const char = String.fromCodePoint(cp);
+					assert.ok(!seen.has(char) && font.hasGlyphForCodePoint(cp), char);
+					seen.add(char);
+				}
+			}
+		}
+	}
+	assert.deepEqual(seen, expected);
+});

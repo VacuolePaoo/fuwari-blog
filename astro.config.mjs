@@ -61,7 +61,7 @@ const ogFonts = [
 		name: OG_FONT_FAMILIES[2],
 		data: readFont(
 			fileURLToPath(
-				new URL("./public/fonts/MiSansVF-subset.woff2", import.meta.url),
+				new URL("./src/assets/fonts/MiSansVF.ttf", import.meta.url),
 			),
 		),
 	},
@@ -124,7 +124,7 @@ export default defineConfig({
 				borderRadius: "0.75rem",
 				borderColor: "none",
 				codeFontSize: "0.875rem",
-				codeFontFamily: "'Cascadia Code Variable', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+				codeFontFamily: "'Cascadia Code Variable', 'Cascadia Code', 'MiSans VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
 				codeLineHeight: "1.5rem",
 				frames: {
 					editorBackground: "var(--codeblock-bg)",

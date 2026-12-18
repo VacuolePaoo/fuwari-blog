@@ -1,114 +1,135 @@
-import crypto from "node:crypto";
-import { existsSync } from "node:fs";
-import fs from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { decodeHTML } from "entities";
+import { create as readFont } from "fontkit";
 import subsetFont from "subset-font";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const sourceFont = path.join(root, "src/assets/fonts/MiSansVF.ttf");
-const generatedDir = path.join(root, "public/fonts");
-const subsetFile = path.join(generatedDir, "MiSansVF-subset.woff2");
-const stampFile = path.join(root, ".astro/font-subset.json");
-const subsetOptions = {
-	targetFormat: "woff2",
-	keepFeatures: ["kern", "liga", "locl", "ccmp", "mark", "mkmk"],
-};
-const scanRoot = path.join(root, "src");
-const fontDir = path.join(root, "src/assets/fonts");
-const extensions = new Set([
-	".astro",
-	".ts",
-	".tsx",
-	".js",
-	".mjs",
-	".jsx",
-	".md",
-	".mdx",
-	".svelte",
-	".css",
-	".json",
-	".yml",
-	".yaml",
-	".txt",
-]);
+const source = new URL("../src/assets/fonts/MiSansVF.ttf", import.meta.url);
+const chunkSize = 128;
+const han = /\p{Script=Han}/u;
+const chinese = /[\p{Script=Han}\u3000-\u303f\uff01-\uff60“”‘’—…·￥]/gu;
+const hash = (data) =>
+	createHash("sha256").update(data).digest("hex").slice(0, 12);
 
-async function collectFiles(dir) {
-	const entries = await fs.readdir(dir, { withFileTypes: true });
-	const files = [];
-	for (const entry of entries) {
-		const fullPath = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			if (path.resolve(fullPath) === fontDir) continue;
-			files.push(...(await collectFiles(fullPath)));
-		} else if (extensions.has(path.extname(entry.name))) {
-			files.push(fullPath);
-		}
-	}
-	return files;
+function characters(text) {
+	// Client bundles may encode strings as JS escapes, HTML may use entities.
+	const decoded = decodeHTML(
+		text.replace(
+			/\\u(?:\{([\da-f]{1,6})\}|([\da-f]{4}))/gi,
+			(raw, wide, short) => {
+				const code = Number.parseInt(wide ?? short, 16);
+				return code <= 0x10ffff ? String.fromCodePoint(code) : raw;
+			},
+		),
+	);
+	return new Set(decoded.match(chinese));
 }
 
-export async function collectCharacters() {
-	const chars = new Set();
-	for (let code = 0x20; code <= 0x7e; code++) {
-		chars.add(String.fromCodePoint(code));
-	}
-	for (const char of "，。！？：；、“”‘’（）《》【】〔〕—…·「」『』〈〉￥％℃×÷≤≥→←↑↓•\u00a0") {
-		chars.add(char);
-	}
-	const files = await collectFiles(scanRoot);
-	for (const file of files) {
-		const stat = await fs.stat(file);
-		if (stat.size > 2 * 1024 * 1024) continue;
-		const text = await fs.readFile(file, "utf8");
-		for (const char of text) {
-			if (char >= " " && char !== "\uFEFF") chars.add(char);
+function ranges(chars) {
+	const result = [];
+	let start;
+	let end;
+	for (const char of chars) {
+		const point = char.codePointAt(0);
+		if (point !== end + 1) {
+			if (start !== undefined) result.push([start, end]);
+			start = point;
 		}
+		end = point;
 	}
-	return [...chars].sort().join("");
+	result.push([start, end]);
+	return result
+		.map(([a, b]) =>
+			a === b ? `U+${a.toString(16)}` : `U+${a.toString(16)}-${b.toString(16)}`,
+		)
+		.join(",");
 }
 
-export async function ensureMiSansSubset() {
-	const text = await collectCharacters();
-	const sourceStat = await fs.stat(sourceFont);
-	const hash = crypto
-		.createHash("sha256")
-		.update(text)
-		.update(String(sourceStat.size))
-		.update(String(sourceStat.mtimeMs))
-		.update(JSON.stringify(subsetOptions))
-		.digest("hex");
-
-	try {
-		const stamp = JSON.parse(await fs.readFile(stampFile, "utf8"));
-		if (stamp.hash === hash && existsSync(subsetFile)) {
-			const stat = await fs.stat(subsetFile);
-			return { cached: true, chars: [...text].length, size: stat.size };
+export async function buildFontShards(root, base) {
+	const pages = [];
+	const frequency = new Map();
+	const firstSeen = new Map();
+	for (const file of await readdir(root, {
+		recursive: true,
+		withFileTypes: true,
+	})) {
+		if (!file.isFile() || !/\.(html|css|m?js|json)$/i.test(file.name)) continue;
+		const filename = path.join(file.parentPath, file.name);
+		const html = file.name.endsWith(".html");
+		if (html) pages.push(filename);
+		for (const char of characters(await readFile(filename, "utf8"))) {
+			if (!firstSeen.has(char))
+				firstSeen.set(char, path.relative(root, filename));
+			frequency.set(char, (frequency.get(char) ?? 0) + Number(html));
 		}
-	} catch {
-		// 缓存不存在时重新构建
 	}
-
-	const sourceBuffer = await fs.readFile(sourceFont);
-	const subset = await subsetFont(sourceBuffer, text, subsetOptions);
-	await fs.mkdir(generatedDir, { recursive: true });
-	const tempFile = `${subsetFile}.tmp`;
-	await fs.writeFile(tempFile, subset);
-	await fs.rename(tempFile, subsetFile);
-	await fs.mkdir(path.dirname(stampFile), { recursive: true });
-	await fs.writeFile(stampFile, JSON.stringify({ hash }));
-	return { cached: false, chars: [...text].length, size: subset.length };
+	if (!pages.length)
+		throw new Error("No generated HTML pages found for MiSans");
+	const bytes = await readFile(source);
+	const font = readFont(bytes);
+	const groups = [[], [], []];
+	for (const [char, hits] of frequency) {
+		if (!font.hasGlyphForCodePoint(char.codePointAt(0))) {
+			if (han.test(char))
+				throw new Error(`MiSans VF 缺少汉字 ${char} (${firstSeen.get(char)})`);
+			continue;
+		}
+		// Shared UI, page-specific text and client-only strings load independently.
+		groups[hits > 1 ? 0 : hits === 1 ? 1 : 2].push(char);
+	}
+	const dir = path.join(root, "fonts");
+	await mkdir(dir, { recursive: true });
+	const rules = [];
+	let total = 0;
+	for (const group of groups) {
+		group.sort((a, b) => a.codePointAt(0) - b.codePointAt(0));
+		for (let i = 0; i < group.length; i += chunkSize) {
+			const chars = group.slice(i, i + chunkSize);
+			const data = await subsetFont(bytes, chars.join(""), {
+				targetFormat: "woff2",
+			});
+			const shard = readFont(data);
+			for (const char of chars) {
+				if (!shard.hasGlyphForCodePoint(char.codePointAt(0)))
+					throw new Error(`MiSans 分片缺字 ${char} (${firstSeen.get(char)})`);
+			}
+			const name = `misans-${hash(data)}.woff2`;
+			await writeFile(path.join(dir, name), data);
+			total += chars.length;
+			rules.push(
+				`@font-face{font-family:"MiSans VF";font-weight:150 700;font-display:swap;src:url("./${name}") format("woff2");unicode-range:${ranges(chars)}}`,
+			);
+		}
+	}
+	const css = rules.join("\n");
+	const stylesheet = `misans-${hash(css)}.css`;
+	await writeFile(path.join(dir, stylesheet), css);
+	const link = `<link rel="stylesheet" href="${base.replace(/\/$/, "")}/fonts/${stylesheet}">`;
+	for (const page of pages) {
+		const html = await readFile(page, "utf8");
+		if (!/<\/head>/i.test(html)) throw new Error(`Missing head in ${page}`);
+		await writeFile(
+			page,
+			html.replace(/<\/head>/i, () => `${link}</head>`),
+		);
+	}
+	return { pages: pages.length, characters: total, shards: rules.length };
 }
 
 export function fontSubsetIntegration() {
+	let base;
 	return {
 		name: "mi-sans-subset",
 		hooks: {
-			"astro:config:setup": async ({ logger }) => {
-				const result = await ensureMiSansSubset();
-				const size = (result.size / 1024).toFixed(1);
+			"astro:config:done": ({ config }) => {
+				base = config.base;
+			},
+			"astro:build:done": async ({ dir, logger }) => {
+				const result = await buildFontShards(fileURLToPath(dir), base);
 				logger.info(
-					`MiSans subset ${result.cached ? "cached" : "generated"}: ${result.chars} chars, ${size} KB`,
+					`Verified ${result.characters} characters in ${result.shards} shards across ${result.pages} pages`,
 				);
 			},
 		},
