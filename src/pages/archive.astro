@@ -8,6 +8,7 @@ const sortedPostsList = await getSortedPostsList();
 ---
 
 <MainGridLayout title="归档" description={siteConfig.subtitle}>
+    <h1 class="sr-only">归档</h1>
     <ArchivePanel sortedPosts={sortedPostsList} birthYear={profileConfig.birthYear} client:only="svelte"></ArchivePanel>
 </MainGridLayout>
 

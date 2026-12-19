@@ -10,7 +10,7 @@ import NavMenuPanel from "./widget/NavMenuPanel.astro";
 const className = Astro.props.class;
 const { brand, links } = navBarConfig;
 ---
-<div id="navbar" class:list={["z-50", { "onload-animation": !navBarConfig.glass }]}>
+<nav aria-label="主导航" id="navbar" class:list={["z-50", { "onload-animation": !navBarConfig.glass }]}>
     <div class:list={["absolute h-8 left-0 right-0 -top-8 transition", navBarConfig.glass ? "bg-transparent" : "bg-[var(--card-bg)]"]}></div> <!-- used for onload animation -->
     <div class:list={[
         className,
@@ -18,7 +18,7 @@ const { brand, links } = navBarConfig;
         { "navbar-glass": navBarConfig.glass },
     ]}>
         <a href={url('/')} class="btn-plain scale-animation rounded-lg h-11 font-bold px-3 xl:px-4 active:scale-95">
-            <div class="flex items-center text-[var(--primary)]">
+            <div class="flex items-center text-[var(--primary-text)]">
                 {brand.icon && <Icon name={brand.icon} aria-hidden="true" class="size-5.5 shrink-0 mr-1.5" />}
                 {brand.name}
             </div>
@@ -52,7 +52,7 @@ const { brand, links } = navBarConfig;
         <NavMenuPanel links={links}></NavMenuPanel>
         <DisplaySettings client:only="svelte"></DisplaySettings>
     </div>
-</div>
+</nav>
 
 <script>
 function switchTheme() {

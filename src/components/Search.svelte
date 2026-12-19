@@ -52,9 +52,9 @@ onDestroy(() => {
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
     <span aria-hidden="true" class="icon-[tabler--search] absolute size-5 pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></span>
-    <input placeholder="搜索" bind:value={keyword} on:focus={() => queueSearch(keyword, true)} on:input={(event) => queueSearch(event.currentTarget.value, true)}
+    <input aria-label="搜索" placeholder="搜索" bind:value={keyword} on:focus={() => queueSearch(keyword, true)} on:input={(event) => queueSearch(event.currentTarget.value, true)}
            class="transition-all pl-10 text-sm bg-transparent outline-0
-         h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
+         h-full w-40 active:w-60 focus:w-60 text-black/65 dark:text-white/70"
     >
 </div>
 
@@ -74,9 +74,9 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <span aria-hidden="true" class="icon-[tabler--search] absolute size-5 pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></span>
-        <input placeholder="搜索" bind:value={keyword} on:input={(event) => queueSearch(event.currentTarget.value, false)}
+        <input aria-label="搜索" placeholder="搜索" bind:value={keyword} on:input={(event) => queueSearch(event.currentTarget.value, false)}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
-               focus:w-60 text-black/50 dark:text-white/50"
+               focus:w-60 text-black/65 dark:text-white/70"
         >
     </div>
 

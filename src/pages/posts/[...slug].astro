@@ -109,15 +109,15 @@ const jsonLd = {
             {}
         ]}>
             <!-- word count and reading time -->
-            <div class="flex flex-row text-black/30 dark:text-white/30 items-center gap-3 sm:gap-5 mb-3 transition onload-animation">
+            <div class="flex flex-row text-50 items-center gap-3 sm:gap-5 mb-3 transition onload-animation">
                 <div class="flex flex-row items-center">
-                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
+                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-50 flex items-center justify-center mr-2">
                         <Icon name="tabler:file-text"></Icon>
                     </div>
                     <div class="text-sm">{remarkPluginFrontmatter.words} 字</div>
                 </div>
                 <div class="flex flex-row items-center">
-                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
+                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-50 flex items-center justify-center mr-2">
                         <Icon name="tabler:clock"></Icon>
                     </div>
                     <div class="text-sm">
@@ -125,7 +125,7 @@ const jsonLd = {
                     </div>
                 </div>
                 <button type="button" data-share-text={shareText}
-                    class="ml-auto -my-2 inline-grid h-10 shrink-0 cursor-pointer grid-flow-col place-items-center gap-1.5 rounded-lg px-2 text-base text-black/50 dark:text-white/50 hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary)]">
+                    class="ml-auto -my-2 inline-grid h-10 shrink-0 cursor-pointer grid-flow-col place-items-center gap-1.5 rounded-lg px-2 text-base text-50 hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary)]">
                     <span class="share-icon" aria-hidden="true"></span>
                     <span class="text-sm">复制分享</span>
                 </button>
@@ -133,7 +133,7 @@ const jsonLd = {
 
             <!-- title -->
             <div class="relative onload-animation">
-                <div
+                <h1
                     class="transition w-full block font-heading font-bold mb-3
                     text-3xl md:text-[2.25rem]/[2.75rem]
                     text-black/90 dark:text-white/90
@@ -141,7 +141,7 @@ const jsonLd = {
                     before:absolute before:top-[0.75rem] before:left-[-1.125rem]
                 ">
                     {entry.data.title}
-                </div>
+                </h1>
             </div>
 
             <!-- metadata -->
@@ -179,7 +179,7 @@ const jsonLd = {
     </div>
 
     <div class="flex flex-row items-center justify-between mb-4 gap-3 px-4 w-full">
-        <a href={entry.data.nextSlug ? getPostUrlBySlug(entry.data.nextSlug) : "#"}
+        <a href={entry.data.nextSlug ? getPostUrlBySlug(entry.data.nextSlug) : undefined}
            class:list={["group flex flex-1 min-w-0 items-center gap-3 py-2 active:opacity-70", {"pointer-events-none": !entry.data.nextSlug}]}>
             {entry.data.nextSlug && <>
                 <Icon name="tabler:arrow-badge-left" class="size-8 shrink-0 text-[var(--primary)] transition-transform duration-200 ease-out group-hover:scale-125 group-hover:-translate-x-0.5" />
@@ -187,19 +187,19 @@ const jsonLd = {
                     <div class="overflow-hidden text-ellipsis whitespace-nowrap font-heading font-bold text-lg md:text-xl text-black/75 dark:text-white/75">
                         {entry.data.nextTitle}
                     </div>
-                    {nextPublished && <div class="font-mono text-sm tabular-nums text-black/50 dark:text-white/50">{nextPublished}</div>}
+                    {nextPublished && <div class="font-mono text-sm tabular-nums text-50">{nextPublished}</div>}
                 </div>
             </>}
         </a>
 
-        <a href={entry.data.prevSlug ? getPostUrlBySlug(entry.data.prevSlug) : "#"}
+        <a href={entry.data.prevSlug ? getPostUrlBySlug(entry.data.prevSlug) : undefined}
            class:list={["group flex flex-1 min-w-0 items-center justify-end gap-3 py-2 text-right active:opacity-70", {"pointer-events-none": !entry.data.prevSlug}]}>
             {entry.data.prevSlug && <>
                 <div class="flex min-w-0 flex-col items-end gap-0.5 transition-transform duration-200 ease-out group-hover:translate-x-1">
                     <div class="max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-heading font-bold text-lg md:text-xl text-black/75 dark:text-white/75">
                         {entry.data.prevTitle}
                     </div>
-                    {prevPublished && <div class="font-mono text-sm tabular-nums text-black/50 dark:text-white/50">{prevPublished}</div>}
+                    {prevPublished && <div class="font-mono text-sm tabular-nums text-50">{prevPublished}</div>}
                 </div>
                 <Icon name="tabler:arrow-badge-right" class="size-8 shrink-0 text-[var(--primary)] transition-transform duration-200 ease-out group-hover:scale-125 group-hover:translate-x-0.5" />
             </>}

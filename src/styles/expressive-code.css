@@ -3,6 +3,15 @@
         @apply shadow-none!;
     }
 
+    .gutter .ln {
+        color: #98a4b0 !important;
+    }
+
+    /* ANSI 示例含半透明和深色字符，深色代码背景下保留色相并提高可读性。 */
+    pre[data-language="ansi"] .code span[style*="--0:"] {
+        color: oklch(from var(--0) max(l, 0.69) c h / 1) !important;
+    }
+
     .title {
         font-family: var(--font-mono);
     }

@@ -15,10 +15,10 @@ const days = daysSince(dateText);
 
 <post-age-notice class="block" data-threshold={threshold} hidden={days < threshold}>
     <aside class="card-base mb-4 flex items-center gap-3 px-6 py-5 md:gap-5 md:px-9 text-base leading-7 onload-animation">
-        <Icon name="tabler:clock-exclamation" class="size-7 shrink-0 text-[var(--primary)] md:size-9" aria-hidden="true" />
+        <Icon name="tabler:clock-exclamation" class="size-7 shrink-0 text-[var(--primary-text)] md:size-9" aria-hidden="true" />
         <div>
             <p class="font-bold text-black/75 dark:text-white/75">
-                最后更新于 <time class="font-mono tabular-nums" datetime={dateText}>{dateText}</time>，<span class="whitespace-nowrap">距今已 <span class="font-mono tabular-nums text-[var(--primary)]"><span data-days>{days}</span> 天</span></span>
+                最后更新于 <time class="font-mono tabular-nums" datetime={dateText}>{dateText}</time>，<span class="whitespace-nowrap">距今已 <span class="font-mono tabular-nums text-[var(--primary-text)]"><span data-days>{days}</span> 天</span></span>
             </p>
             <p class="mt-1 text-black/60 dark:text-white/60">文中的信息可能会失去时效性，甚至不再准确。</p>
         </div>

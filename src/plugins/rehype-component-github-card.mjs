@@ -26,11 +26,7 @@ export function GithubCardComponent(properties, children) {
 	const cardUuid = `GC${Math.random().toString(36).slice(-6)}`; // Collisions are not important
 
 	const nAvatar = h(`div#${cardUuid}-avatar`, { class: "gc-avatar" });
-	const nLanguage = h(
-		`span#${cardUuid}-language`,
-		{ class: "gc-language" },
-		"Waiting...",
-	);
+	const nLanguage = h(`span#${cardUuid}-language`, { class: "gc-language" });
 
 	const nTitle = h("div", { class: "gc-titlebar" }, [
 		h("div", { class: "gc-titlebar-left" }, [
@@ -44,15 +40,13 @@ export function GithubCardComponent(properties, children) {
 		h("div", { class: "github-logo" }),
 	]);
 
-	const nDescription = h(
-		`div#${cardUuid}-description`,
-		{ class: "gc-description" },
-		"Waiting for api.github.com...",
-	);
+	const nDescription = h(`div#${cardUuid}-description`, {
+		class: "gc-description",
+	});
 
-	const nStars = h(`div#${cardUuid}-stars`, { class: "gc-stars" }, "00K");
-	const nForks = h(`div#${cardUuid}-forks`, { class: "gc-forks" }, "0K");
-	const nLicense = h(`div#${cardUuid}-license`, { class: "gc-license" }, "0K");
+	const nStars = h(`div#${cardUuid}-stars`, { class: "gc-stars" });
+	const nForks = h(`div#${cardUuid}-forks`, { class: "gc-forks" });
+	const nLicense = h(`div#${cardUuid}-license`, { class: "gc-license" });
 
 	const nScript = h(
 		`script#${cardUuid}-script`,

@@ -15,7 +15,7 @@ const { headings = [] } = Astro.props;
 const className = Astro.props.class;
 const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.length > 0;
 ---
-<div id="sidebar" class:list={[className, "w-full"]} data-sidebar-variant={showTOC ? "toc" : "default"}>
+<div role="complementary" aria-label="侧边栏" id="sidebar" class:list={[className, "w-full"]} data-sidebar-variant={showTOC ? "toc" : "default"}>
     <div id="sidebar-panel" class="w-full h-full">
         {showTOC ? (
             <toc-drawer id="sidebar-toc-sticky" aria-label="文章目录" class="transition-all duration-700 flex flex-col w-full top-4 sticky">

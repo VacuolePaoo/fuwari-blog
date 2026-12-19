@@ -216,6 +216,7 @@ a.card-github.fetch-waiting .gc-repo {
 }
 a.card-github.fetch-waiting .gc-description,
 a.card-github.fetch-waiting .gc-infobar {
+  min-height: 1.5em;
   border-radius: 0.5rem;
 }
 a.card-github.fetch-error {
