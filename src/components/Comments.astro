@@ -142,6 +142,7 @@ const twikooConfig = {
 				path,
 				lang: host.dataset.lang || "zh-CN",
 			});
+			host.querySelector("textarea:not([aria-label])")?.setAttribute("aria-label", "评论内容");
 		} catch (error) {
 			if (token !== mountToken || !host.isConnected) return;
 			console.error("[Twikoo] 评论加载失败：", error);
@@ -151,14 +152,20 @@ const twikooConfig = {
 		}
 	}
 
-	let scheduled = false;
+	let observer: IntersectionObserver | undefined;
 	function scheduleMount() {
-		if (scheduled) return;
-		scheduled = true;
-		requestAnimationFrame(() => {
-			scheduled = false;
+		observer?.disconnect();
+		const section = document.getElementById("comments");
+		if (!section || location.hash === "#comments" || !("IntersectionObserver" in window)) {
 			void mountTwikoo();
-		});
+			return;
+		}
+		observer = new IntersectionObserver((entries, current) => {
+			if (!section.isConnected || !entries.some(entry => entry.isIntersecting)) return;
+			current.disconnect();
+			void mountTwikoo();
+		}, { rootMargin: "800px 0px" });
+		observer.observe(section);
 	}
 
 	if (document.readyState === "loading") {

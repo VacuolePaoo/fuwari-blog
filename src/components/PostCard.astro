@@ -87,7 +87,9 @@ const coverBasePath = path.relative("src", path.dirname(entry.filePath ?? ""));
                   class="transition opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 text-white size-8">
             </Icon>
         </div>
-        <ImageWrapper src={image} basePath={coverBasePath} alt="Cover Image of the Post"
+        <ImageWrapper src={image} basePath={coverBasePath} alt={title} picture
+                  width={720} widths={[320, 400, 540, 720, 960, 1200]}
+                  sizes="(min-width: 64rem) 25rem, (min-width: 48rem) 28vw, calc(100vw - 2rem)"
                   class="w-full h-full">
         </ImageWrapper>
     </a>}

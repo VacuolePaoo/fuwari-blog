@@ -15,9 +15,9 @@ export const MAIN_PANEL_OVERLAPS_BANNER_HEIGHT = 3.5;
 
 // Banner responsive image settings
 export const BANNER_IMAGE_WIDTH = 1920;
-export const BANNER_IMAGE_WIDTHS = [640, 960, 1280, 1600, 1920, 2560];
+export const BANNER_IMAGE_WIDTHS = [640, 960, 1280, 1360, 1440, 1600, 1760, 1920, 2560];
 export const BANNER_IMAGE_SIZES = "100vw";
-export const BANNER_IMAGE_QUALITY = 75;
+export const BANNER_IMAGE_QUALITY = 60;
 
 // Article content image (cover & markdown inline) responsive settings
 export const CONTENT_IMAGE_WIDTH = 1080;

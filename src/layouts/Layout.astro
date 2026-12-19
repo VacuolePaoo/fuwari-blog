@@ -92,6 +92,7 @@ if (enableBanner) {
 				width: BANNER_IMAGE_WIDTH,
 				widths: BANNER_IMAGE_WIDTHS,
 				sizes: BANNER_IMAGE_SIZES,
+				format: "avif",
 				quality: BANNER_IMAGE_QUALITY,
 			});
 			bannerPreload = {
@@ -251,6 +252,7 @@ const bannerOffset =
 			<link
 				rel="preload"
 				as="image"
+				type={bannerPreload.srcSet ? "image/avif" : undefined}
 				href={bannerPreload.src}
 				imagesrcset={bannerPreload.srcSet}
 				imagesizes={bannerPreload.srcSet ? BANNER_IMAGE_SIZES : undefined}
@@ -322,7 +324,6 @@ import {
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_EXTEND,
 } from "../constants/constants";
-import { siteConfig } from '../config';
 
 /* TODO This is a temporary solution for style flicker issue when the transition is activated */
 /* issue link: https://github.com/withastro/astro/issues/8711, the solution get from here too */
@@ -358,10 +359,19 @@ function disableAnimation() {
 const mainGrid = document.getElementById('main-grid')
 const navbar = document.getElementById('navbar-wrapper')
 
+const backToTopBtn = document.getElementById("back-to-top-btn");
+let pendingFrame = 0;
 function updateNavbarVisibility() {
-	if (!mainGrid || !navbar) return
-	const meetsContent = mainGrid.getBoundingClientRect().top <= navbar.offsetHeight
-	navbar.classList.toggle('navbar-hidden', window.scrollY > 0 && meetsContent)
+	if (pendingFrame) return;
+	pendingFrame = requestAnimationFrame(() => {
+		pendingFrame = 0;
+		if (!mainGrid || !navbar) return;
+		const y = window.scrollY;
+		const hideBackToTop = y <= window.innerHeight * BANNER_HEIGHT / 100;
+		const hideNavbar = y > 0 && mainGrid.getBoundingClientRect().top <= navbar.offsetHeight;
+		navbar.classList.toggle("navbar-hidden", hideNavbar);
+		backToTopBtn?.classList.toggle("hide", hideBackToTop);
+	});
 }
 
 function setClickOutsideToClose(panel: string, ignores: string[]) {
@@ -411,9 +421,14 @@ function initCustomScrollbar() {
 			autoHideSuspend: false,
 		},
 	});
+}
 
+let katexObserver: IntersectionObserver | undefined;
+function initFormulaScrollbars() {
+	katexObserver?.disconnect();
 	const katexElements = document.querySelectorAll('.katex-display') as NodeListOf<HTMLElement>;
 
+	if (!katexElements.length) return;
 	const katexObserverOptions = {
 		root: null,
 		rootMargin: '100px',
@@ -443,64 +458,32 @@ function initCustomScrollbar() {
 		element.setAttribute('data-scrollbar-initialized', 'true');
 	};
 
-	const katexObserver = new IntersectionObserver((entries, observer) => {
+	katexObserver = new IntersectionObserver((entries, observer) => {
 		entries.forEach(entry => {
 			if (entry.isIntersecting) {
-			processKatexElement(entry.target as HTMLElement);
-			observer.unobserve(entry.target);
+				processKatexElement(entry.target as HTMLElement);
+				observer.unobserve(entry.target);
 			}
 		});
 	}, katexObserverOptions);
 
-	katexElements.forEach(element => {
-		katexObserver.observe(element);
-	});
-}
-
-function showBanner() {
-	if (!siteConfig.banner.enable) return;
-
-	const banner = document.getElementById('banner');
-	if (!banner) {
-		console.error('Banner element not found');
-		return;
-	}
-
-	const reveal = () => {
-		// Wait one frame so the initial hidden state is painted before the transition starts
-		requestAnimationFrame(() => requestAnimationFrame(() => {
-			banner.classList.remove('opacity-0', 'scale-105');
-		}));
-	};
-
-	const image = banner.querySelector('img');
-	if (!image) {
-		reveal();
-		return;
-	}
-
-	// Wait until the banner image is loaded and decoded before playing the entrance animation,
-	// otherwise the animation can finish while the banner is still empty.
-	const imageReady = new Promise<void>((resolve) => {
-		if (image.complete) {
-			resolve();
-			return;
-		}
-		image.addEventListener('load', () => resolve(), { once: true });
-		image.addEventListener('error', () => resolve(), { once: true });
-	}).then(() => (image.decode ? image.decode().catch(() => {}) : undefined));
-
-	// Never leave the banner hidden forever if the image fails to load
-	const fallback = new Promise<void>((resolve) => setTimeout(resolve, 4000));
-	Promise.race([imageReady, fallback]).then(reveal);
+	for (const element of katexElements) katexObserver.observe(element);
 }
 
 function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
 	loadHue();
-	initCustomScrollbar();
-	showBanner();
+	initFormulaScrollbars();
+	// 滚动条默认隐藏，首次需要显示时再让插件测量布局。
+	const controller = new AbortController();
+	const showScrollbar = () => {
+		controller.abort();
+		requestAnimationFrame(initCustomScrollbar);
+	};
+	for (const event of ["pointermove", "scroll", "keydown"]) {
+		window.addEventListener(event, showScrollbar, { passive: true, signal: controller.signal });
+	}
 }
 
 /* Load settings when entering the site */
@@ -526,7 +509,7 @@ const setup = () => {
 		document.documentElement.style.setProperty('--content-delay', '0ms')
 
 	})
-	window.swup.hooks.on('content:replace', initCustomScrollbar)
+	window.swup.hooks.on('content:replace', initFormulaScrollbars)
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
 		const bodyElement = document.querySelector('body')
@@ -565,21 +548,7 @@ if (window?.swup?.hooks) {
 	document.addEventListener('swup:enable', setup)
 }
 
-let backToTopBtn = document.getElementById('back-to-top-btn');
-function scrollFunction() {
-	let bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100)
-
-	if (backToTopBtn) {
-		if (document.body.scrollTop > bannerHeight || document.documentElement.scrollTop > bannerHeight) {
-			backToTopBtn.classList.remove('hide')
-		} else {
-			backToTopBtn.classList.add('hide')
-		}
-	}
-
-	updateNavbarVisibility()
-}
-window.addEventListener('scroll', scrollFunction, { passive: true })
+window.addEventListener('scroll', updateNavbarVisibility, { passive: true })
 window.addEventListener('pageshow', updateNavbarVisibility)
 mainGrid?.addEventListener('transitionend', event => {
 	if (event.target === mainGrid) updateNavbarVisibility()
@@ -597,63 +566,64 @@ window.onresize = () => {
 </script>
 
 <script>
-import PhotoSwipeLightbox from "photoswipe/lightbox"
-import "photoswipe/style.css"
+import type PhotoSwipe from "photoswipe";
+import viewerCss from "photoswipe/style.css?url";
 
-let lightbox: PhotoSwipeLightbox
-let pswp = import("photoswipe")
-
-function createPhotoSwipe() {
-	lightbox = new PhotoSwipeLightbox({
-		gallery: ".custom-md img, #post-cover img",
-		pswpModule: () => pswp,
-		closeSVG: '<span aria-hidden="true" class="icon-[tabler--x] size-6 text-white"></span>',
-		zoomSVG: '<span aria-hidden="true" class="zoom-icon size-6 text-white"></span>',
-		padding: { top: 20, bottom: 20, left: 20, right: 20 },
-		wheelToZoom: true,
-		arrowPrev: false,
-		arrowNext: false,
-		imageClickAction: 'close',
-		tapAction: 'close',
-		doubleTapAction: 'zoom',
-	})
-
-	lightbox.addFilter("domItemData", (itemData, element) => {
-		if (element instanceof HTMLImageElement) {
-			itemData.src = element.src
-
-			itemData.w = Number(element.naturalWidth || window.innerWidth)
-			itemData.h = Number(element.naturalHeight || window.innerHeight)
-
-			itemData.msrc = element.src
-		}
-
-		return itemData
-	})
-
-	lightbox.init()
+function loadViewerStyles() {
+	if (document.getElementById("photo-viewer-css")) return;
+	return new Promise<void>((resolve, reject) => {
+		const link = document.createElement("link");
+		link.id = "photo-viewer-css";
+		link.rel = "stylesheet";
+		link.href = viewerCss;
+		link.onload = () => resolve();
+		link.onerror = () => {
+			link.remove();
+			reject(new Error("图片查看器样式加载失败"));
+		};
+		document.head.append(link);
+	});
 }
 
-const setup = () => {
-	if (!lightbox) {
-		createPhotoSwipe()
+let viewer: PhotoSwipe | undefined;
+let opening = false;
+
+// 只在点击可预览的图片时请求查看器。事件委托兼容 Swup 替换正文。
+document.addEventListener("click", async (event) => {
+	const image = event.target;
+	if (!(image instanceof HTMLImageElement) || !image.matches(".custom-md img, #post-cover img")
+		|| image.closest("a, button") || event.defaultPrevented || opening || viewer) return;
+
+	opening = true;
+	try {
+		const [{ default: PhotoSwipe }] = await Promise.all([import("photoswipe"), loadViewerStyles()]);
+		if (!image.isConnected) return;
+		const src = image.currentSrc || image.src;
+		viewer = new PhotoSwipe({
+			dataSource: [{
+				src, msrc: src, alt: image.alt, element: image,
+				width: image.naturalWidth || window.innerWidth,
+				height: image.naturalHeight || window.innerHeight,
+			}],
+			closeSVG: '<span aria-hidden="true" class="icon-[tabler--x] size-6 text-white"></span>',
+			zoomSVG: '<span aria-hidden="true" class="zoom-icon size-6 text-white"></span>',
+			padding: { top: 20, bottom: 20, left: 20, right: 20 },
+			wheelToZoom: true,
+			arrowPrev: false,
+			arrowNext: false,
+			imageClickAction: "close",
+			tapAction: "close",
+			doubleTapAction: "zoom",
+		});
+		viewer.on("destroy", () => { viewer = undefined; });
+		viewer.init();
+	} catch (error) {
+		viewer = undefined;
+		console.error(error);
+		if (image.isConnected) window.location.assign(image.currentSrc || image.src);
+	} finally {
+		opening = false;
 	}
-	window.swup.hooks.on("page:view", () => {
-		createPhotoSwipe()
-	})
-
-	window.swup.hooks.on(
-		"content:replace",
-		() => {
-			lightbox?.destroy?.()
-		},
-		{ before: true },
-	)
-}
-
-if (window.swup) {
-	setup()
-} else {
-	document.addEventListener("swup:enable", setup)
-}
+});
+document.addEventListener("swup:content:replace", () => viewer?.destroy());
 </script>
