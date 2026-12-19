@@ -6,7 +6,7 @@
         cursor: default;
     }
     input::placeholder, textarea::placeholder {
-        @apply text-black/60 dark:text-white/65;
+        color: var(--placeholder-text);
     }
 }
 
