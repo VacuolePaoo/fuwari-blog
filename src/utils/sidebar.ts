@@ -1,55 +1,38 @@
 import type { Swup } from "@swup/astro/client";
-import { url } from "./url-utils";
-
-type SidebarVariant = "default" | "toc";
-
-function getSidebarVariant(urlString: string): SidebarVariant {
-	const pathname = new URL(urlString, window.location.origin).pathname;
-	return pathname.startsWith(url("/posts/")) ? "toc" : "default";
-}
 
 export function setupSidebarTransitions(swup: Swup) {
 	const sidebar = document.getElementById("sidebar");
 	const panel = document.getElementById("sidebar-panel");
 	if (!sidebar || !panel) return;
 
-	swup.hooks.on(
-		"visit:start",
-		(visit: { to: { url: string }; animation?: { animate?: boolean } }) => {
-			const currentVariant = sidebar.dataset.sidebarVariant ?? "default";
-			const nextVariant = getSidebarVariant(visit.to.url);
-			panel.classList.toggle(
-				"transition-swup-fade",
-				visit.animation?.animate !== false &&
-					currentVariant !== nextVariant,
-			);
-		},
-	);
+	// 文章是否有目录取决于目标页的内容，离场动画开始前需要拿到目标文档。
+	swup.hooks.on("visit:start", (visit) => {
+		visit.animation.wait = true;
+	});
 
-	swup.hooks.before(
-		"content:replace",
-		(visit: { to: { url: string; document?: Document } }) => {
-			const currentVariant = sidebar.dataset.sidebarVariant ?? "default";
-			const nextVariant = getSidebarVariant(visit.to.url);
-			const switching = currentVariant !== nextVariant;
+	swup.hooks.before("animation:out:start", (visit) => {
+		const next = visit.to.document?.getElementById("sidebar");
+		panel.classList.toggle(
+			"transition-swup-fade",
+			!!next && next.dataset.sidebarVariant !== sidebar.dataset.sidebarVariant,
+		);
+	});
 
-			// Independent pages keep the same sidebar DOM across visits.
-			if (!switching && nextVariant !== "toc") return;
+	swup.hooks.before("content:replace", (visit) => {
+		const next = visit.to.document?.getElementById("sidebar");
+		const variant = next?.dataset.sidebarVariant;
+		if (!variant || !next) return;
 
-			const incomingSidebar =
-				visit.to.document?.getElementById("sidebar");
-			const incomingPanel = incomingSidebar?.querySelector<HTMLElement>(
-				"#sidebar-panel",
-			);
-			if (!incomingSidebar || !incomingPanel) return;
+		// 默认侧栏保持原节点。两篇都有目录时仍要刷新标题列表。
+		if (variant === "default" && sidebar.dataset.sidebarVariant === variant) return;
 
-			// Strip the initial-load animation so only the sidebar transition plays.
-			incomingPanel
-				.querySelectorAll(".onload-animation")
-				.forEach((element) => element.classList.remove("onload-animation"));
+		const incomingPanel = next.querySelector("#sidebar-panel");
+		if (!incomingPanel) return;
+		incomingPanel
+			.querySelectorAll(".onload-animation")
+			.forEach((element) => element.classList.remove("onload-animation"));
 
-			panel.innerHTML = incomingPanel.innerHTML;
-			sidebar.dataset.sidebarVariant = nextVariant;
-		},
-	);
+		panel.replaceChildren(...incomingPanel.childNodes);
+		sidebar.dataset.sidebarVariant = variant;
+	});
 }

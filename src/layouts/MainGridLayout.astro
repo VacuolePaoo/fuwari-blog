@@ -30,7 +30,6 @@ interface Props {
 	tags?: string[];
 	markdownUrl?: string;
 	headings?: MarkdownHeading[];
-	sidebarVariant?: "default" | "toc";
 }
 
 const {
@@ -45,7 +44,6 @@ const {
 	tags,
 	markdownUrl,
 	headings = [],
-	sidebarVariant = "default",
 } = Astro.props;
 const hasBannerCredit =
 	siteConfig.banner.enable && siteConfig.banner.credit.enable;
@@ -96,7 +94,7 @@ const mainPanelTop = siteConfig.banner.enable
             </a>}
 
 
-            <SideBar class="row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-2 lg:col-span-1 lg:max-w-[17.5rem] onload-animation" headings={headings} variant={sidebarVariant}></SideBar>
+            <SideBar class="row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-2 lg:col-span-1 lg:max-w-[17.5rem] onload-animation" headings={headings}></SideBar>
 
             <main id="swup-container" class="transition-swup-fade col-span-2 lg:col-span-1 overflow-hidden">
                 <div id="content-wrapper" class="onload-animation">
