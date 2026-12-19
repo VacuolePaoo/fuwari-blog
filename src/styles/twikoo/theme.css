@@ -1500,7 +1500,7 @@
 }
 
 .twikoo .tk-comments-no::before {
-	@apply icon-[tabler--message-circle];
+	@apply icon-[tabler--face-id-error];
 	content: "";
 	display: block;
 	width: 1.75rem;
@@ -2064,19 +2064,90 @@
 }
 
 @media screen and (max-width: 640px) {
-	/* 小屏：信息输入区换行到第二行，操作按钮靠右 */
+	/*
+	 * 小屏评论区：头像在左上（与昵称输入框同行），
+	 * 昵称 / 邮箱 / 网址三项纵向排列并统一与昵称输入框左对齐，
+	 * 发送按钮位于右侧，为与三项输入框等高的竖向长按钮。
+	 */
 	.twikoo .tk-submit-footer {
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: start;
 		gap: 0.5rem;
 	}
 
-	.twikoo .tk-submit-footer .tk-meta-input {
-		order: 3;
-		flex: 1 1 100%;
+	.twikoo .tk-submit-footer > .tk-avatar {
+		grid-column: 1;
+		grid-row: 1;
+		align-self: start;
 	}
 
-	.twikoo .tk-submit-actions {
-		margin-left: auto;
+	.twikoo .tk-comment .tk-submit-footer > .tk-avatar {
+		/* 回复框头像较小，在首行输入框高度内垂直居中 */
+		margin-top: calc((2.25rem - 1.75rem) / 2);
+	}
+
+	.twikoo .tk-submit-footer > .tk-meta-input {
+		grid-column: 2;
+		grid-row: 1;
+		display: flex;
+		flex-direction: column;
+		flex-wrap: nowrap;
+		gap: 0.5rem;
+		width: 100%;
+		min-width: 0;
+	}
+
+	.twikoo .tk-comments .tk-submit-footer .tk-meta-input__item {
+		flex: 0 0 auto;
+		width: 100%;
+	}
+
+	.twikoo .tk-submit-footer > .tk-submit-actions {
+		grid-column: 3;
+		grid-row: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		align-self: stretch;
+		justify-content: flex-start;
+		gap: 0.5rem;
+		margin-left: 0;
+	}
+
+	.twikoo .tk-submit-footer .tk-submit-actions .tk-button {
+		width: auto;
+		height: auto;
+	}
+
+	.twikoo .tk-submit-footer .tk-submit-actions .tk-send {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-width: 3rem;
+		min-height: 2.25rem;
+		padding: 0.5rem 0.6rem;
+	}
+
+	.twikoo .tk-submit-footer .tk-submit-actions .tk-send .tk-button__label {
+		top: 0;
+		font-size: 0;
+		gap: 0;
+	}
+
+	/* 发送中 Twikoo 会移除纸飞机图标，只保留状态文字。 */
+	.twikoo .tk-submit-actions .tk-send .tk-button__label:not(:has(.tk-send-icon))::before {
+		content: "";
+		@apply icon-[tabler--loader-2] motion-safe:animate-spin;
+		width: 1.05rem;
+		height: 1.05rem;
+	}
+
+	.twikoo .tk-submit-footer .tk-submit-actions .tk-cancel {
+		flex: 0 0 auto;
+		padding: 0 0.6rem;
 	}
 
 	.twikoo .tk-comments-title {
