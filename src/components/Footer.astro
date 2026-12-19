@@ -1,21 +1,37 @@
 ---
-
+import { Icon } from "astro-icon/components";
 import { profileConfig } from "../config";
 import { url } from "../utils/url-utils";
 
 const currentYear = new Date().getFullYear();
+
+const footerLinks = [
+	{ label: "RSS", href: url("rss.xml"), icon: "tabler:rss", iconClass: "size-4 shrink-0" },
+	{ label: "Atom", href: url("atom.xml"), icon: "tabler:rss", iconClass: "size-4 shrink-0" },
+	{ label: "站点地图", href: url("sitemap-index.xml"), icon: "tabler:sitemap", iconClass: "size-4 shrink-0" },
+	{ label: "LLMs", href: url("llms.txt"), icon: "tabler:ai", iconClass: "size-8 -ml-2.5 -mr-[5px] shrink-0" },
+	{ label: "LLMs Full", href: url("llms-full.txt"), icon: "tabler:ai", iconClass: "size-8 -ml-2.5 -mr-[5px] shrink-0" },
+];
 ---
 
 <footer class="footer col-span-2 onload-animation transition rounded-t-[var(--radius-large)] bg-[var(--card-bg)] px-6 py-6">
-    <div class="transition text-50 text-sm text-center">
-        &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name} 版权所有 /
-        <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" href={url('rss.xml')}>RSS</a> /
-        <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" href={url('atom.xml')}>Atom</a> /
-        <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" href={url('sitemap-index.xml')}>站点地图</a> /
-        <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" href={url('llms.txt')}>LLMs</a> /
-        <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" href={url('llms-full.txt')}>LLMs 全文</a><br>
-        技术支持
-        <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
-        <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
+    <div class="transition text-50 text-base flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="text-left">
+            <div>&copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}</div>
+            <div>基于 <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" rel="noopener" href="https://github.com/saicaca/fuwari">Fuwari</a> 开发</div>
+        </div>
+        <nav aria-label="订阅与站点链接" class="flex flex-wrap items-center gap-x-4 gap-y-2 self-end sm:self-auto sm:justify-end">
+            {footerLinks.map((item) => (
+                <a
+                    class="transition link px-2 -mx-2 text-[var(--primary-text)] font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                    target="_blank"
+                    rel="noopener"
+                    href={item.href}
+                >
+                    <Icon name={item.icon} class={item.iconClass} aria-hidden="true" />
+                    {item.label}
+                </a>
+            ))}
+        </nav>
     </div>
 </footer>
