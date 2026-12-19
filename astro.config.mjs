@@ -159,7 +159,8 @@ export default defineConfig({
 			options: {
 				fonts: ogFonts,
 				fontFamilies: [...OG_FONT_FAMILIES],
-				format: "png",
+				format: "jpeg",
+				quality: 82,
 				verbose: true,
 			},
 			render: createOgRenderer({

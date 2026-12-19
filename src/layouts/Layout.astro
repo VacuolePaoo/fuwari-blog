@@ -26,7 +26,7 @@ import {
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
 import { resolveLocalImage } from "../utils/image-utils";
-import { getOgImageUrl, toHtmlLang, toOgLocale } from "../utils/seo-utils";
+import { getOgImageUrl, OG_IMAGE_MIME, toHtmlLang, toOgLocale } from "../utils/seo-utils";
 import { pathsEqual, url } from "../utils/url-utils";
 import "katex/dist/katex.css";
 
@@ -176,7 +176,7 @@ const bannerOffset =
 		<meta property="og:image" content={ogImageUrl}>
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
-		<meta property="og:image:type" content="image/png">
+		<meta property="og:image:type" content={OG_IMAGE_MIME}>
 		<meta property="og:image:alt" content={rawTitle}>
 		{setOGTypeArticle && publishedTime && (
 			<meta property="article:published_time" content={publishedTime.toISOString()} />
