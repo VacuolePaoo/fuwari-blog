@@ -9,7 +9,7 @@ import type {
 export const siteConfig: SiteConfig = {
 	title: "液泡",
 	subtitle: "记录所思所想，渴望与你共鸣。",
-	startDate: "2023-08-01", // 站点开始运营的日期（YYYY-MM-DD）
+	startDate: "2025-08-01", // 站点开始运营的日期（YYYY-MM-DD）
 	themeColor: {
 		hue: 70, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
 		fixed: true, // Hide the theme color picker for visitors
