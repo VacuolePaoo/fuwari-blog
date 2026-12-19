@@ -51,39 +51,69 @@ export async function buildFontShards(root, base) {
 	const pages = [];
 	const frequency = new Map();
 	const firstSeen = new Map();
+	const pageOwner = new Map();
+	const home = new Set();
+	const ui = new Set();
+	const components = new Set();
+	const scripts = new Map();
 	for (const file of await readdir(root, {
 		recursive: true,
 		withFileTypes: true,
 	})) {
 		if (!file.isFile() || !/\.(html|css|m?js|json)$/i.test(file.name)) continue;
 		const filename = path.join(file.parentPath, file.name);
+		const relative = path.relative(root, filename).split(path.sep).join("/");
 		const html = file.name.endsWith(".html");
 		if (html) pages.push(filename);
-		for (const char of characters(await readFile(filename, "utf8"))) {
-			if (!firstSeen.has(char))
-				firstSeen.set(char, path.relative(root, filename));
+		const content = await readFile(filename, "utf8");
+		const chars = characters(content);
+		if (/\.m?js$/i.test(file.name)) scripts.set(file.name, chars);
+		if (filename === path.join(root, "index.html")) {
+			// client:only 组件的界面文案只出现在对应的客户端入口中。
+			for (const [, src] of content.matchAll(/\bcomponent-url="([^"]+)"/g)) {
+				components.add(path.basename(src));
+			}
+			// 排除结构化数据和内嵌脚本，完整内容仍由下面的全站扫描覆盖。
+			const visible = content
+				.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+				.replace(/<[^>]*>/g, "");
+			for (const char of characters(visible)) home.add(char);
+		}
+		for (const char of chars) {
+			if (html) pageOwner.set(char, relative);
+			if (!firstSeen.has(char)) firstSeen.set(char, relative);
 			frequency.set(char, (frequency.get(char) ?? 0) + Number(html));
 		}
 	}
 	if (!pages.length)
 		throw new Error("No generated HTML pages found for MiSans");
+	for (const component of components) {
+		for (const char of scripts.get(component) ?? []) ui.add(char);
+	}
 	const bytes = await readFile(source);
 	const font = readFont(bytes);
-	const groups = [[], [], []];
+	const groups = new Map();
 	for (const [char, hits] of frequency) {
 		if (!font.hasGlyphForCodePoint(char.codePointAt(0))) {
 			if (han.test(char))
 				throw new Error(`MiSans VF 缺少汉字 ${char} (${firstSeen.get(char)})`);
 			continue;
 		}
-		// Shared UI, page-specific text and client-only strings load independently.
-		groups[hits > 1 ? 0 : hits === 1 ? 1 : 2].push(char);
+		// 首页只需公共 UI 和首页字库。单篇独有字按页面隔离，避免无关文章的分片跟着变化。
+		let key;
+		if (ui.has(char) || (home.has(char) && hits === pages.length)) key = "ui";
+		else if (home.has(char)) key = "home";
+		else if (hits > 1) key = "shared";
+		else if (hits === 1) key = pageOwner.get(char);
+		else key = "client";
+		if (!groups.has(key)) groups.set(key, []);
+		groups.get(key).push(char);
 	}
 	const dir = path.join(root, "fonts");
 	await mkdir(dir, { recursive: true });
 	const rules = [];
 	let total = 0;
-	for (const group of groups) {
+	for (const [, group] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
 		group.sort((a, b) => a.codePointAt(0) - b.codePointAt(0));
 		for (let i = 0; i < group.length; i += chunkSize) {
 			const chars = group.slice(i, i + chunkSize);

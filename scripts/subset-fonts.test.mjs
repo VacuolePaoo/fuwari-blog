@@ -49,3 +49,40 @@ test("MiSans covers nested pages, entities and client strings without overlappin
 	}
 	assert.deepEqual(seen, expected);
 });
+
+test("New article glyphs invalidate the manifest but reuse unchanged UI shards", async (t) => {
+	const dir = await mkdtemp(path.join(tmpdir(), "misans-update-"));
+	t.after(() => rm(dir, { recursive: true, force: true }));
+	const build = async (body, label = "跟随系统") => {
+		await writeFile(
+			path.join(dir, "index.html"),
+			'<head></head><astro-island component-url="/theme.js"></astro-island>首页',
+		);
+		await writeFile(path.join(dir, "theme.js"), JSON.stringify(label));
+		await writeFile(path.join(dir, "article.html"), "<head></head>页" + body);
+		await buildFontShards(dir, "/");
+		const html = await readFile(path.join(dir, "index.html"), "utf8");
+		const manifest = html.match(/fonts\/misans-[\da-f]+\.css/)[0];
+		const article = await readFile(path.join(dir, "article.html"), "utf8");
+		assert.ok(article.includes(manifest));
+		const css = await readFile(path.join(dir, manifest), "utf8");
+		const files = new Map();
+		for (const [, name] of css.matchAll(/url\("\.\/(.+?)"\)/g)) {
+			const font = create(await readFile(path.join(dir, "fonts", name)));
+			for (const cp of font.characterSet)
+				files.set(String.fromCodePoint(cp), name);
+		}
+		for (const ch of "首页" + label + body) assert.ok(files.has(ch), ch);
+		return { manifest, files };
+	};
+	const before = await build("博客");
+	const after = await build("博客新增汉字");
+	assert.notEqual(before.manifest, after.manifest);
+	assert.equal(before.files.get("跟"), after.files.get("跟"));
+	assert.equal(after.files.get("跟"), after.files.get("统"));
+	assert.notEqual(before.files.get("博"), after.files.get("博"));
+	const renamed = await build("博客新增汉字", "跟随系统偏好");
+	assert.notEqual(renamed.manifest, after.manifest);
+	assert.equal(renamed.files.get("偏"), renamed.files.get("跟"));
+	assert.equal(renamed.files.get("博"), after.files.get("博"));
+});

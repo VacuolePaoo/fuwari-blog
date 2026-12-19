@@ -1,6 +1,15 @@
 {
 	"headers": [
 		{
+			"source": "/fonts/misans-:hash([a-f0-9]{12}).:ext(css|woff2)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=31536000, immutable"
+				}
+			]
+		},
+		{
 			"source": "/post-images/(.*)",
 			"headers": [
 				{
