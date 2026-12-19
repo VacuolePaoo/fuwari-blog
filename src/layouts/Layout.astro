@@ -280,30 +280,36 @@ const bannerOffset =
 }}>
 @reference "../styles/global.css";
 @layer components {
-	.enable-banner.is-home #banner-wrapper {
-		@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)]
-	}
 	.enable-banner #banner-wrapper {
 		@apply h-[var(--banner-height-home)]
-	}
-
-	.enable-banner.is-home #banner {
-		@apply h-[var(--banner-height-home)] translate-y-0
 	}
 	.enable-banner #banner {
 		@apply h-[var(--banner-height-home)] translate-y-[var(--bannerOffset)]
 	}
-	.enable-banner.is-home #main-grid {
-		@apply translate-y-[var(--banner-height-extend)];
-	}
 	.enable-banner #top-row {
 		@apply h-[calc(var(--banner-height-home)_-_4.5rem)] transition-all duration-300
 	}
-	.enable-banner.is-home #sidebar-sticky {
-		@apply top-[calc(1rem_-_var(--banner-height-extend))]
-	}
 	.navbar-hidden {
 		@apply opacity-0 -translate-y-16
+	}
+
+	@media (min-width: 64rem) {
+		.enable-banner.lg\:is-home #banner-wrapper {
+			@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)]
+		}
+		.enable-banner.lg\:is-home #banner {
+			@apply h-[var(--banner-height-home)] translate-y-0
+		}
+		.enable-banner.lg\:is-home #main-grid {
+			@apply translate-y-[var(--banner-height-extend)];
+		}
+	}
+}
+
+@media (min-width: 64rem) {
+	/* #sidebar-sticky 自带 Tailwind 的 top-4 工具类（utilities 层优先级高于 components 层），需放在层外才能覆盖 */
+	.enable-banner.lg\:is-home #sidebar-sticky {
+		top: calc(1rem - var(--banner-height-extend));
 	}
 }
 </style>
@@ -470,16 +476,89 @@ function initFormulaScrollbars() {
 	for (const element of katexElements) katexObserver.observe(element);
 }
 
+function showBanner() {
+	const banner = document.getElementById('banner');
+	if (!banner) return;
+
+	const reveal = () => {
+		// Wait one frame so the initial hidden state is painted before the transition starts
+		requestAnimationFrame(() => requestAnimationFrame(() => {
+			banner.classList.remove('opacity-0', 'scale-105');
+		}));
+	};
+
+	const image = banner.querySelector('img');
+	if (!image) {
+		reveal();
+		return;
+	}
+
+	// Wait until the banner image is loaded and decoded before playing the entrance animation,
+	// otherwise the animation can finish while the banner is still empty.
+	const imageReady = new Promise<void>((resolve) => {
+		if (image.complete) {
+			resolve();
+			return;
+		}
+		image.addEventListener('load', () => resolve(), { once: true });
+		image.addEventListener('error', () => resolve(), { once: true });
+	}).then(() => (image.decode ? image.decode().catch(() => {}) : undefined));
+
+	// Never leave the banner hidden forever if the image fails to load
+	const fallback = new Promise<void>((resolve) => setTimeout(resolve, 4000));
+	Promise.race([imageReady, fallback]).then(reveal);
+}
+
+// Once an entrance animation finishes, drop the class so later DOM moves
+// (for example OverlayScrollbars appending its elements to <body>) cannot replay it.
+function settleEntranceAnimations() {
+	document.addEventListener('animationend', (event) => {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		if (event.animationName === 'fade-in-up' && target.classList.contains('onload-animation')) {
+			target.classList.remove('onload-animation');
+		}
+	});
+}
+
+let scrollbarInitializing = false;
+function isActiveFiniteAnimation(animation: Animation) {
+	if (animation.playState !== 'running') return false;
+	const timing = animation.effect?.getComputedTiming();
+	return timing?.iterations !== Infinity;
+}
+
+async function initCustomScrollbarAfterAnimations() {
+	if (scrollbarInitializing) return;
+	scrollbarInitializing = true;
+
+	// Initializing OverlayScrollbars on <body> re-appends its children, which would restart
+	// any still-running entrance animation — wait until they have settled first.
+	for (let attempt = 0; attempt < 3; attempt++) {
+		const running = document.getAnimations().filter(isActiveFiniteAnimation);
+		if (running.length === 0) break;
+		const timeout = new Promise<void>((resolve) => setTimeout(resolve, 1500));
+		await Promise.race([
+			Promise.allSettled(running.map((animation) => animation.finished)),
+			timeout,
+		]);
+	}
+
+	requestAnimationFrame(initCustomScrollbar);
+}
+
 function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
 	loadHue();
+	settleEntranceAnimations();
+	showBanner();
 	initFormulaScrollbars();
 	// 滚动条默认隐藏，首次需要显示时再让插件测量布局。
 	const controller = new AbortController();
 	const showScrollbar = () => {
 		controller.abort();
-		requestAnimationFrame(initCustomScrollbar);
+		void initCustomScrollbarAfterAnimations();
 	};
 	for (const event of ["pointermove", "scroll", "keydown"]) {
 		window.addEventListener(event, showScrollbar, { passive: true, signal: controller.signal });
@@ -588,6 +667,18 @@ function loadViewerStyles() {
 let viewer: PhotoSwipe | undefined;
 let opening = false;
 
+function createViewerItem(image: HTMLImageElement) {
+	const src = image.currentSrc || image.src;
+	return {
+		src,
+		msrc: src,
+		alt: image.alt,
+		element: image,
+		width: image.naturalWidth || Number(image.getAttribute("width")) || window.innerWidth,
+		height: image.naturalHeight || Number(image.getAttribute("height")) || window.innerHeight,
+	};
+}
+
 // 只在点击可预览的图片时请求查看器。事件委托兼容 Swup 替换正文。
 document.addEventListener("click", async (event) => {
 	const image = event.target;
@@ -598,13 +689,14 @@ document.addEventListener("click", async (event) => {
 	try {
 		const [{ default: PhotoSwipe }] = await Promise.all([import("photoswipe"), loadViewerStyles()]);
 		if (!image.isConnected) return;
-		const src = image.currentSrc || image.src;
+		// 同页所有可预览图片组成画廊，支持键盘和滑动切换
+		const gallery = Array.from(document.querySelectorAll<HTMLImageElement>(".custom-md img, #post-cover img"))
+			.filter((item) => item.closest("a, button") === null);
+		const currentIndex = gallery.indexOf(image);
+		const targets = currentIndex >= 0 ? gallery : [image];
 		viewer = new PhotoSwipe({
-			dataSource: [{
-				src, msrc: src, alt: image.alt, element: image,
-				width: image.naturalWidth || window.innerWidth,
-				height: image.naturalHeight || window.innerHeight,
-			}],
+			dataSource: targets.map(createViewerItem),
+			index: Math.max(currentIndex, 0),
 			closeSVG: '<span aria-hidden="true" class="icon-[tabler--x] size-6 text-white"></span>',
 			zoomSVG: '<span aria-hidden="true" class="zoom-icon size-6 text-white"></span>',
 			padding: { top: 20, bottom: 20, left: 20, right: 20 },
