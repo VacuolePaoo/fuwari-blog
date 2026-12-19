@@ -41,138 +41,149 @@ const twikooConfig = {
 		init: (options: TwikooInitOptions) => Promise<void>;
 	};
 
+	type TwikooController = {
+		scheduleMount: () => void;
+	};
+
 	declare global {
 		interface Window {
 			// Twikoo 会把 UMD 导出挂到全局；页面里同时存在 id="twikoo" 的节点，
 			// 因此这里缓存模块引用，避免依赖 window.twikoo 的全局解析。
 			twikoo?: TwikooModule;
+			// Swup 切换文章后会重新执行本脚本，用全局单例复用状态与监听
+			__vacuoleTwikoo?: TwikooController;
 		}
 	}
 
-	let twikooModule: TwikooModule | null = null;
-	let scriptPromise: Promise<TwikooModule> | null = null;
-	let activeHost: HTMLElement | null = null;
-	let activePath = "";
-	let mountToken = 0;
+	function createTwikooController(): TwikooController {
+		let twikooModule: TwikooModule | null = null;
+		let scriptPromise: Promise<TwikooModule> | null = null;
+		let activeHost: HTMLElement | null = null;
+		let activePath = "";
+		let mountToken = 0;
+		let observer: IntersectionObserver | undefined;
 
-	function loadTwikoo(host: HTMLElement): Promise<TwikooModule> {
-		if (twikooModule) return Promise.resolve(twikooModule);
-		if (scriptPromise) return scriptPromise;
+		function loadTwikoo(host: HTMLElement): Promise<TwikooModule> {
+			if (twikooModule) return Promise.resolve(twikooModule);
+			if (scriptPromise) return scriptPromise;
 
-		const src = host.dataset.scriptSrc;
-		const integrity = host.dataset.scriptIntegrity;
-		if (!src) {
-			return Promise.reject(new Error("缺少 Twikoo 脚本地址"));
-		}
-
-		scriptPromise = new Promise<TwikooModule>((resolve, reject) => {
-			const script = document.createElement("script");
-			script.src = src;
-			script.async = true;
-			script.dataset.twikooLoader = "true";
-			if (integrity) {
-				script.integrity = integrity;
-				script.crossOrigin = "anonymous";
+			const src = host.dataset.scriptSrc;
+			const integrity = host.dataset.scriptIntegrity;
+			if (!src) {
+				return Promise.reject(new Error("缺少 Twikoo 脚本地址"));
 			}
-			script.addEventListener(
-				"load",
-				() => {
-					const mod = window.twikoo;
-					if (mod && typeof mod.init === "function") {
-						twikooModule = mod;
-						resolve(mod);
-					} else {
-						reject(new Error("Twikoo 脚本加载完成但未找到 init 方法"));
-					}
-				},
-				{ once: true },
-			);
-			script.addEventListener(
-				"error",
-				() => {
-					reject(new Error("Twikoo 脚本加载失败"));
-				},
-				{ once: true },
-			);
-			document.head.appendChild(script);
-		}).catch((error: unknown) => {
-			scriptPromise = null;
-			document.querySelector('script[data-twikoo-loader="true"]')?.remove();
-			throw error;
-		});
 
-		return scriptPromise;
-	}
-
-	function renderFallback(host: HTMLElement, message: string) {
-		host.replaceChildren();
-		const box = document.createElement("div");
-		box.className = "twikoo-fallback";
-		box.textContent = message;
-		host.appendChild(box);
-	}
-
-	async function mountTwikoo() {
-		const host = document.getElementById("tcomment");
-		if (!(host instanceof HTMLElement)) {
-			mountToken++;
-			activeHost = null;
-			activePath = "";
-			return;
-		}
-
-		const path = window.location.pathname;
-		if (host === activeHost && path === activePath) return;
-
-		activeHost = host;
-		activePath = path;
-		const token = ++mountToken;
-
-		try {
-			const twikoo = await loadTwikoo(host);
-			// 等待脚本期间可能已经切换页面，丢弃过期的初始化
-			if (token !== mountToken || !host.isConnected) return;
-
-			const envId = host.dataset.envId;
-			if (!envId) throw new Error("缺少 Twikoo 环境 ID");
-
-			await twikoo.init({
-				envId,
-				el: host,
-				path,
-				lang: host.dataset.lang || "zh-CN",
+			scriptPromise = new Promise<TwikooModule>((resolve, reject) => {
+				const script = document.createElement("script");
+				script.src = src;
+				script.async = true;
+				script.dataset.twikooLoader = "true";
+				if (integrity) {
+					script.integrity = integrity;
+					script.crossOrigin = "anonymous";
+				}
+				script.addEventListener(
+					"load",
+					() => {
+						const mod = window.twikoo;
+						if (mod && typeof mod.init === "function") {
+							twikooModule = mod;
+							resolve(mod);
+						} else {
+							reject(new Error("Twikoo 脚本加载完成但未找到 init 方法"));
+						}
+					},
+					{ once: true },
+				);
+				script.addEventListener(
+					"error",
+					() => {
+						reject(new Error("Twikoo 脚本加载失败"));
+					},
+					{ once: true },
+				);
+				document.head.appendChild(script);
+			}).catch((error: unknown) => {
+				scriptPromise = null;
+				document.querySelector('script[data-twikoo-loader="true"]')?.remove();
+				throw error;
 			});
-			host.querySelector("textarea:not([aria-label])")?.setAttribute("aria-label", "评论内容");
-		} catch (error) {
-			if (token !== mountToken || !host.isConnected) return;
-			console.error("[Twikoo] 评论加载失败：", error);
-			activeHost = null;
-			activePath = "";
-			renderFallback(host, "评论组件加载失败，请检查网络后刷新页面重试。");
+
+			return scriptPromise;
 		}
+
+		function renderFallback(host: HTMLElement, message: string) {
+			host.replaceChildren();
+			const box = document.createElement("div");
+			box.className = "twikoo-fallback";
+			box.textContent = message;
+			host.appendChild(box);
+		}
+
+		async function mountTwikoo() {
+			const host = document.getElementById("tcomment");
+			if (!(host instanceof HTMLElement)) {
+				mountToken++;
+				activeHost = null;
+				activePath = "";
+				return;
+			}
+
+			const path = window.location.pathname;
+			if (host === activeHost && path === activePath) return;
+
+			activeHost = host;
+			activePath = path;
+			const token = ++mountToken;
+
+			try {
+				const twikoo = await loadTwikoo(host);
+				// 等待脚本期间可能已经切换页面，丢弃过期的初始化
+				if (token !== mountToken || !host.isConnected) return;
+
+				const envId = host.dataset.envId;
+				if (!envId) throw new Error("缺少 Twikoo 环境 ID");
+
+				await twikoo.init({
+					envId,
+					el: host,
+					path,
+					lang: host.dataset.lang || "zh-CN",
+				});
+				host.querySelector("textarea:not([aria-label])")?.setAttribute("aria-label", "评论内容");
+			} catch (error) {
+				if (token !== mountToken || !host.isConnected) return;
+				console.error("[Twikoo] 评论加载失败：", error);
+				activeHost = null;
+				activePath = "";
+				renderFallback(host, "评论组件加载失败，请检查网络后刷新页面重试。");
+			}
+		}
+
+		function scheduleMount() {
+			observer?.disconnect();
+			const section = document.getElementById("comments");
+			if (!section || location.hash.toLowerCase().startsWith("#comment") || !("IntersectionObserver" in window)) {
+				void mountTwikoo();
+				return;
+			}
+			observer = new IntersectionObserver((entries, current) => {
+				if (!section.isConnected || !entries.some(entry => entry.isIntersecting)) return;
+				current.disconnect();
+				void mountTwikoo();
+			}, { rootMargin: "800px 0px" });
+			observer.observe(section);
+		}
+
+		// @swup/astro 在每次 Swup 页面切换完成后派发 astro:page-load
+		document.addEventListener("astro:page-load", scheduleMount);
+		return { scheduleMount };
 	}
 
-	let observer: IntersectionObserver | undefined;
-	function scheduleMount() {
-		observer?.disconnect();
-		const section = document.getElementById("comments");
-		if (!section || location.hash === "#comments" || !("IntersectionObserver" in window)) {
-			void mountTwikoo();
-			return;
-		}
-		observer = new IntersectionObserver((entries, current) => {
-			if (!section.isConnected || !entries.some(entry => entry.isIntersecting)) return;
-			current.disconnect();
-			void mountTwikoo();
-		}, { rootMargin: "800px 0px" });
-		observer.observe(section);
-	}
-
+	const controller = (window.__vacuoleTwikoo ??= createTwikooController());
 	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", scheduleMount, { once: true });
+		document.addEventListener("DOMContentLoaded", () => controller.scheduleMount(), { once: true });
 	} else {
-		scheduleMount();
+		controller.scheduleMount();
 	}
-	// @swup/astro 在每次 Swup 页面切换完成后派发 astro:page-load
-	document.addEventListener("astro:page-load", scheduleMount);
 </script>
