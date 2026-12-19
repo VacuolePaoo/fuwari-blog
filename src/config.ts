@@ -10,6 +10,7 @@ export const siteConfig: SiteConfig = {
 	title: "液泡",
 	subtitle: "记录所思所想，渴望与你共鸣。",
 	startDate: "2025-08-01", // 站点开始运营的日期（YYYY-MM-DD）
+	postWarningDays: 180, // 距上次更新（未更新则按发布日期）满多少天显示时效性提示，设为 0 关闭
 	themeColor: {
 		hue: 70, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
 		fixed: true, // Hide the theme color picker for visitors

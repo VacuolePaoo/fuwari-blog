@@ -45,7 +45,9 @@ if (!fs.existsSync(dirPath)) {
 const content = `---
 title: ${args[0]}
 published: ${getDate()}
+# warnDays: 30
 description: ''
+extraNote: ''
 image: ''
 tags: []
 category: ''

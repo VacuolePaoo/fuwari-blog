@@ -4,6 +4,7 @@ export type SiteConfig = {
 	title: string;
 	subtitle: string;
 	startDate: string;
+	postWarningDays: number;
 
 	themeColor: {
 		hue: number;

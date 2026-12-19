@@ -4,6 +4,10 @@ function chinaDate(date: Date) {
 	return new Date(date.getTime() + 8 * 3_600_000).toISOString().slice(0, 10);
 }
 
+export function daysSince(date: string, now = new Date()) {
+	return (Date.parse(chinaDate(now)) - Date.parse(date)) / day;
+}
+
 export function mondayOf(date: Date) {
 	const midnight = new Date(chinaDate(date));
 	return new Date(midnight.getTime() - ((midnight.getUTCDay() + 6) % 7) * day)

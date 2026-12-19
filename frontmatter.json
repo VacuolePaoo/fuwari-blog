@@ -29,6 +29,16 @@
           "type": "string"
         },
         {
+          "title": "额外说明",
+          "name": "extraNote",
+          "type": "string"
+        },
+        {
+          "title": "时效性提示天数（0 关闭）",
+          "name": "warnDays",
+          "type": "number"
+        },
+        {
           "title": "published",
           "name": "published",
           "type": "datetime",

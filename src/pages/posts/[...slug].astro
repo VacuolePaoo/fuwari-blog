@@ -1,6 +1,7 @@
 ---
 import path from "node:path";
 import Comments from "@components/Comments.astro";
+import PostAgeNotice from "@components/PostAgeNotice.astro";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -39,6 +40,7 @@ const logoURL = new URL(
 	siteURL,
 ).href;
 const updatedDate = entry.data.updated ?? entry.data.published;
+const postWarningDays = entry.data.warnDays ?? siteConfig.postWarningDays;
 const currentYear = entry.data.published.getUTCFullYear();
 // 相邻文章与当前文章同年时只显示“几月几日”，跨年时显示完整年月日
 const formatNeighborDate = (value: Date | string | undefined) => {
@@ -95,6 +97,8 @@ const jsonLd = {
 	publishedTime={entry.data.published} updatedTime={entry.data.updated} category={entry.data.category} tags={entry.data.tags}
 	markdownUrl={getPostMarkdownUrl(entry.id)} headings={headings}>
     <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
+    {postWarningDays > 0 && <PostAgeNotice date={updatedDate} threshold={postWarningDays} />}
+
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
         <div id="post-container" class:list={["card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
             {}
@@ -150,13 +154,17 @@ const jsonLd = {
                     class="mb-8 rounded-xl banner-container onload-animation"/>
             }
 
-
             <Markdown class="mb-6 markdown-content onload-animation">
                 <Content />
             </Markdown>
 
             {licenseConfig.enable && <License title={entry.data.title} slug={entry.id} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation"></License>}
 
+            {entry.data.extraNote && (
+                <Markdown class="mb-6 onload-animation">
+                    <p class="whitespace-pre-line wrap-anywhere">{entry.data.extraNote}</p>
+                </Markdown>
+            )}
         </div>
     </div>
 
