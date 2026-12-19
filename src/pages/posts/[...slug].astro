@@ -1,5 +1,6 @@
 ---
 import path from "node:path";
+import Comments from "@components/Comments.astro";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -167,5 +168,8 @@ const jsonLd = {
             </div>}
         </a>
     </div>
+
+    <!-- 评论区：位于文章底部翻页组件下方，复用文章卡片的容器样式 -->
+    <Comments />
 
 </MainGridLayout>

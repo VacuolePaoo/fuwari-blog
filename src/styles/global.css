@@ -24,6 +24,9 @@
 @import "./scrollbar.css";
 @import "./photoswipe.css";
 @import "./expressive-code.css";
+/* Twikoo 评论：先加载官方基础样式，再加载博客主题覆盖层 */
+@import "./twikoo/twikoo.css";
+@import "./twikoo/theme.css";
 
 @layer base {
 	html, body {

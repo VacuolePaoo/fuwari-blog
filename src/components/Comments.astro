@@ -1,0 +1,171 @@
+---
+const twikooConfig = {
+	envId: "https://twikoo.vacu.top/",
+	// 使用自托管的 Twikoo fork 产物（见 D:\dinos-projects\twikoo-vacuole）
+	scriptSrc: "/twikoo/twikoo.nocss.js",
+	// 本地自托管脚本不启用 SRI（内容随 fork 构建更新）
+	scriptIntegrity: "",
+	lang: "zh-CN",
+};
+---
+
+<section
+	id="comments"
+	class="comments-section card-base onload-animation relative mb-4 px-6 md:px-9 pt-6 pb-5 md:pb-6"
+	aria-labelledby="comments-title"
+	style="animation-delay: calc(var(--content-delay) + 360ms);"
+>
+	<header class="relative flex items-center">
+		<h2 id="comments-title" class="relative z-10 font-heading font-bold text-gray-900 dark:text-white text-[1.5em] leading-[1.3333] transition">评论<span id="twikoo-comments-count" class="comments-count-slot" aria-live="polite"></span></h2>
+	</header>
+
+	<div
+		id="tcomment"
+		class="twikoo-host relative"
+		data-env-id={twikooConfig.envId}
+		data-script-src={twikooConfig.scriptSrc}
+		data-script-integrity={twikooConfig.scriptIntegrity}
+		data-lang={twikooConfig.lang}
+	></div>
+</section>
+
+<script>
+	type TwikooInitOptions = {
+		envId: string;
+		el: HTMLElement;
+		path?: string;
+		lang?: string;
+	};
+
+	type TwikooModule = {
+		init: (options: TwikooInitOptions) => Promise<void>;
+	};
+
+	declare global {
+		interface Window {
+			// Twikoo 会把 UMD 导出挂到全局；页面里同时存在 id="twikoo" 的节点，
+			// 因此这里缓存模块引用，避免依赖 window.twikoo 的全局解析。
+			twikoo?: TwikooModule;
+		}
+	}
+
+	let twikooModule: TwikooModule | null = null;
+	let scriptPromise: Promise<TwikooModule> | null = null;
+	let activeHost: HTMLElement | null = null;
+	let activePath = "";
+	let mountToken = 0;
+
+	function loadTwikoo(host: HTMLElement): Promise<TwikooModule> {
+		if (twikooModule) return Promise.resolve(twikooModule);
+		if (scriptPromise) return scriptPromise;
+
+		const src = host.dataset.scriptSrc;
+		const integrity = host.dataset.scriptIntegrity;
+		if (!src) {
+			return Promise.reject(new Error("缺少 Twikoo 脚本地址"));
+		}
+
+		scriptPromise = new Promise<TwikooModule>((resolve, reject) => {
+			const script = document.createElement("script");
+			script.src = src;
+			script.async = true;
+			script.dataset.twikooLoader = "true";
+			if (integrity) {
+				script.integrity = integrity;
+				script.crossOrigin = "anonymous";
+			}
+			script.addEventListener(
+				"load",
+				() => {
+					const mod = window.twikoo;
+					if (mod && typeof mod.init === "function") {
+						twikooModule = mod;
+						resolve(mod);
+					} else {
+						reject(new Error("Twikoo 脚本加载完成但未找到 init 方法"));
+					}
+				},
+				{ once: true },
+			);
+			script.addEventListener(
+				"error",
+				() => {
+					reject(new Error("Twikoo 脚本加载失败"));
+				},
+				{ once: true },
+			);
+			document.head.appendChild(script);
+		}).catch((error: unknown) => {
+			scriptPromise = null;
+			document.querySelector('script[data-twikoo-loader="true"]')?.remove();
+			throw error;
+		});
+
+		return scriptPromise;
+	}
+
+	function renderFallback(host: HTMLElement, message: string) {
+		host.replaceChildren();
+		const box = document.createElement("div");
+		box.className = "twikoo-fallback";
+		box.textContent = message;
+		host.appendChild(box);
+	}
+
+	async function mountTwikoo() {
+		const host = document.getElementById("tcomment");
+		if (!(host instanceof HTMLElement)) {
+			mountToken++;
+			activeHost = null;
+			activePath = "";
+			return;
+		}
+
+		const path = window.location.pathname;
+		if (host === activeHost && path === activePath) return;
+
+		activeHost = host;
+		activePath = path;
+		const token = ++mountToken;
+
+		try {
+			const twikoo = await loadTwikoo(host);
+			// 等待脚本期间可能已经切换页面，丢弃过期的初始化
+			if (token !== mountToken || !host.isConnected) return;
+
+			const envId = host.dataset.envId;
+			if (!envId) throw new Error("缺少 Twikoo 环境 ID");
+
+			await twikoo.init({
+				envId,
+				el: host,
+				path,
+				lang: host.dataset.lang || "zh-CN",
+			});
+		} catch (error) {
+			if (token !== mountToken || !host.isConnected) return;
+			console.error("[Twikoo] 评论加载失败：", error);
+			activeHost = null;
+			activePath = "";
+			renderFallback(host, "评论组件加载失败，请检查网络后刷新页面重试。");
+		}
+	}
+
+	let scheduled = false;
+	function scheduleMount() {
+		if (scheduled) return;
+		scheduled = true;
+		requestAnimationFrame(() => {
+			scheduled = false;
+			void mountTwikoo();
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", scheduleMount, { once: true });
+	} else {
+		scheduleMount();
+	}
+	// @swup/astro 在每次 Swup 页面切换完成后派发 astro:page-load
+	document.addEventListener("astro:page-load", scheduleMount);
+</script>
