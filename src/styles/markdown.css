@@ -1,3 +1,38 @@
+a.anchor, button[data-share-text] {
+    &::before, &::after, :is(.anchor-icon, .share-icon) {
+        grid-area: 1 / 1;
+        width: 1.1em;
+        height: 1.1em;
+        transition: transform 180ms ease-out, opacity 180ms ease-out;
+    }
+
+    &::before {
+        content: "";
+    }
+    &::after {
+        content: "";
+        @apply icon-[tabler--x-filled];
+    }
+
+    &[data-copy-state] :is(.anchor-icon, .share-icon),
+    &:not([data-copy-state="success"])::before,
+    &:not([data-copy-state="error"])::after {
+        opacity: 0;
+        transform: scale(0.45);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &, &::before, &::after, :is(.anchor-icon, .share-icon) {
+            transition: none;
+        }
+    }
+}
+
+button[data-share-text] {
+    .share-icon { @apply icon-[tabler--share-3]; }
+    &::before { @apply icon-[tabler--copy-check]; }
+}
+
 .custom-md {
     position: relative;
     isolation: isolate;
@@ -32,37 +67,8 @@
             margin-block: -0.1em;
             vertical-align: -0.17em;
 
-            &::before, &::after, .anchor-icon {
-                grid-area: 1 / 1;
-                width: 1.1em;
-                height: 1.1em;
-                transition: transform 180ms ease-out, opacity 180ms ease-out;
-            }
-
-            .anchor-icon {
-                @apply icon-[tabler--pin];
-            }
-            &::before {
-                content: "";
-                @apply icon-[tabler--check-filled];
-            }
-            &::after {
-                content: "";
-                @apply icon-[tabler--x-filled];
-            }
-
-            &[data-copy-state] .anchor-icon,
-            &:not([data-copy-state="success"])::before,
-            &:not([data-copy-state="error"])::after {
-                opacity: 0;
-                transform: scale(0.45);
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                &, &::before, &::after, .anchor-icon {
-                    transition: none;
-                }
-            }
+            .anchor-icon { @apply icon-[tabler--pin]; }
+            &::before { @apply icon-[tabler--check-filled]; }
         }
 
         @media (hover: hover) {

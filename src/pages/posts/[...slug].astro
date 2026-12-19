@@ -34,6 +34,9 @@ const coverBasePath = path.relative("src", path.dirname(entry.filePath ?? ""));
 
 const siteURL = Astro.site ?? new URL(Astro.url.origin);
 const postURL = new URL(getPostUrlBySlug(entry.id), siteURL);
+const shareText = [`《${entry.data.title}》`, entry.data.description.trim()]
+	.filter(Boolean)
+	.join("\n") + "\n\n" + postURL.href;
 const ogImageUrl = getOgImageUrl(postURL, siteURL);
 const logoURL = new URL(
 	siteConfig.favicon[0]?.src ?? "/favicon/favicon-light-192.png",
@@ -104,7 +107,7 @@ const jsonLd = {
             {}
         ]}>
             <!-- word count and reading time -->
-            <div class="flex flex-row text-black/30 dark:text-white/30 gap-5 mb-3 transition onload-animation">
+            <div class="flex flex-row text-black/30 dark:text-white/30 items-center gap-3 sm:gap-5 mb-3 transition onload-animation">
                 <div class="flex flex-row items-center">
                     <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
                         <Icon name="tabler:file-text"></Icon>
@@ -119,6 +122,11 @@ const jsonLd = {
                         {remarkPluginFrontmatter.minutes} 分钟
                     </div>
                 </div>
+                <button type="button" data-share-text={shareText}
+                    class="ml-auto -my-2 inline-grid h-10 shrink-0 cursor-pointer grid-flow-col place-items-center gap-1.5 rounded-lg px-2 text-base text-black/50 dark:text-white/50 hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary)]">
+                    <span class="share-icon" aria-hidden="true"></span>
+                    <span class="text-sm">复制分享</span>
+                </button>
             </div>
 
             <!-- title -->
