@@ -34,6 +34,11 @@
           "type": "string"
         },
         {
+          "title": "启用 KaTeX",
+          "name": "katex",
+          "type": "boolean"
+        },
+        {
           "title": "时效性提示天数（0 关闭）",
           "name": "warnDays",
           "type": "number"

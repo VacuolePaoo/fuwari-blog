@@ -8,6 +8,7 @@ const postsCollection = defineCollection({
 		title: z.string(),
 		published: z.date(),
 		updated: z.date().optional(),
+		katex: z.boolean().default(false),
 		warnDays: z.number().int().nonnegative().optional(),
 		draft: z.boolean().optional().default(false),
 		description: z.string().optional().default(""),

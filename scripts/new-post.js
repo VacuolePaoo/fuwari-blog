@@ -45,6 +45,7 @@ if (!fs.existsSync(dirPath)) {
 const content = `---
 title: ${args[0]}
 published: ${getDate()}
+# katex: true
 # warnDays: 30
 description: ''
 extraNote: ''

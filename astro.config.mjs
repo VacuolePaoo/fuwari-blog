@@ -20,6 +20,7 @@ import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
+import { visit } from "unist-util-visit";
 import { fontSubsetIntegration } from "./scripts/subset-fonts.mjs";
 import { OG_FONT_FAMILIES } from "./src/components/takumi/theme.ts";
 import { expressiveCodeConfig, siteConfig } from "./src/config.ts";
@@ -37,6 +38,23 @@ import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import remarkResponsiveImages from "./src/plugins/remark-responsive-images.mjs";
+
+// 未启用公式的文章保留原始美元符号和文本。
+function remarkMathOptIn() {
+	return (tree, file) => {
+		if (file.data.astro.frontmatter.katex === true) return;
+		const source = String(file);
+		visit(tree, ["inlineMath", "math"], (node, index, parent) => {
+			const value = source.slice(
+				node.position.start.offset,
+				node.position.end.offset,
+			);
+			const text = { type: "text", value };
+			parent.children[index] =
+				node.type === "math" ? { type: "paragraph", children: [text] } : text;
+		});
+	};
+}
 
 const readFont = (path) => {
 	let cache;
@@ -183,6 +201,7 @@ export default defineConfig({
 			},
 			remarkPlugins: [
 				remarkMath,
+				remarkMathOptIn,
 				remarkReadingTime,
 				remarkExcerpt,
 				[
@@ -200,7 +219,10 @@ export default defineConfig({
 				parseDirectiveNode,
 			],
 			rehypePlugins: [
-				rehypeKatex,
+				() => (tree, file) => {
+					if (file.data.astro.frontmatter.katex === true)
+						return rehypeKatex()(tree, file);
+				},
 				rehypeSlug,
 				[
 					rehypeComponents,
