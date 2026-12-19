@@ -98,14 +98,44 @@
         }
     }
 
+    /* 代码块右上角：语言标签 + 分割线 + 复制按钮的统一容器（桌面端 display: contents 保持原定位） */
+    .expressive-code .code-actions {
+        display: contents;
+    }
+
+    .expressive-code .code-lang {
+        position: absolute;
+        z-index: 20;
+        top: 0.5rem;
+        right: 0.5rem;
+        display: block;
+        padding: 0.1rem 0.5rem;
+        border-radius: 0.5rem;
+        background-color: oklch(0.33 0.035 var(--hue));
+        color: oklch(0.75 0.1 var(--hue));
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: var(--font-weight-semibold);
+        line-height: 1.5;
+        text-transform: uppercase;
+        pointer-events: none;
+        transition: opacity 0.3s;
+    }
+
+    /* 带标题栏的代码块与终端块已在标题栏展示语言，不再重复显示角标 */
+    .expressive-code .frame.has-title .code-lang,
+    .expressive-code .frame.is-terminal .code-lang {
+        display: none;
+    }
+
+    .expressive-code .code-actions-divider {
+        display: none;
+    }
+
     .copy-btn {
         all: initial;
         @apply btn-regular-dark opacity-0 shadow-lg shadow-black/50 absolute active:scale-90 h-8 w-8 top-3 right-3 text-sm rounded-lg transition-all ease-in-out z-20 cursor-pointer;
     }
-    .frame:hover .copy-btn {
-        opacity: 1;
-    }
-
     .copy-btn::before, .copy-btn::after {
         content: "";
         @apply absolute size-4 transition-opacity pointer-events-none;
@@ -121,6 +151,102 @@
     }
     .copy-btn.success::after {
         @apply opacity-100;
+    }
+
+    /* 桌面端（非触屏且非窄屏）：保持原「默认显示语言，悬浮显示复制按钮」的交互 */
+    @media (hover: hover) and (min-width: 768px) {
+        .expressive-code .frame:hover .copy-btn {
+            opacity: 1;
+        }
+        .expressive-code .frame:not(.has-title):not(.is-terminal):hover .code-lang {
+            opacity: 0;
+        }
+    }
+
+    /* 手机端 / 触屏：语言与复制按钮合并进一个容器，常驻显示，不随悬浮/聚焦/点按消失 */
+    @media (hover: none), (max-width: 767px) {
+        /* 无标题栏的代码块：顶部预留出操作条高度，避免常驻按钮遮挡第一行代码 */
+        .expressive-code .frame:not(.has-title):not(.is-terminal) pre > code {
+            padding-top: calc(var(--ec-codePadBlk, 1rem) + 2.25rem);
+        }
+
+        .expressive-code .code-actions {
+            position: absolute;
+            z-index: 20;
+            top: 0.5rem;
+            right: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            height: 2rem;
+            padding: 0;
+            border-radius: 0.625rem;
+            background-color: oklch(0.33 0.035 var(--hue));
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+        }
+
+        .expressive-code .code-lang {
+            position: static;
+            display: block;
+            flex-shrink: 0;
+            padding: 0 0.6rem;
+            border-radius: 0;
+            background-color: transparent;
+            font-size: 0.6875rem;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            opacity: 1;
+            transition: none;
+        }
+
+        .expressive-code .frame.has-title .code-lang,
+        .expressive-code .frame.is-terminal .code-lang {
+            display: none;
+        }
+
+        .expressive-code .code-actions-divider {
+            display: block;
+            flex-shrink: 0;
+            width: 1px;
+            height: 1rem;
+            background-color: color-mix(in oklab, oklch(0.75 0.1 var(--hue)) 28%, transparent);
+        }
+
+        /* 未声明语言（plaintext）：只保留一个常驻的复制按钮 */
+        .expressive-code .code-actions[data-plaintext] .code-lang,
+        .expressive-code .code-actions[data-plaintext] .code-actions-divider {
+            display: none;
+        }
+
+        .expressive-code .copy-btn {
+            position: relative;
+            top: auto;
+            right: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            padding: 0;
+            border-radius: 0;
+            background-color: transparent;
+            box-shadow: none;
+            opacity: 1;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .expressive-code .copy-btn::before {
+            color: #fff;
+            opacity: 1;
+        }
+
+        .expressive-code .copy-btn.success::before {
+            opacity: 0;
+        }
+
+        .expressive-code .copy-btn:active {
+            background-color: rgba(255, 255, 255, 0.12);
+            transform: scale(0.92);
+        }
     }
 
     .expressive-code {

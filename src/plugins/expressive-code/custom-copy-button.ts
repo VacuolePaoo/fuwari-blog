@@ -19,6 +19,13 @@ export function pluginCustomCopyButton() {
 				}
 
 				function processCodeBlock(node: Element) {
+					const rawLanguage =
+						typeof node.properties?.dataLanguage === "string"
+							? node.properties.dataLanguage.trim()
+							: "";
+					const isPlainText =
+						!rawLanguage || rawLanguage.toLowerCase() === "plaintext";
+
 					const copyButton = {
 						type: "element" as const,
 						tagName: "button",
@@ -29,10 +36,44 @@ export function pluginCustomCopyButton() {
 						children: [],
 					} as Element;
 
+					const children: Element[] = [];
+
+					if (!isPlainText) {
+						children.push({
+							type: "element",
+							tagName: "span",
+							properties: { className: ["code-lang"] },
+							children: [{ type: "text", value: rawLanguage }],
+						} as Element);
+					}
+
+					children.push(
+						{
+							type: "element",
+							tagName: "span",
+							properties: {
+								className: ["code-actions-divider"],
+								"aria-hidden": "true",
+							},
+							children: [],
+						} as Element,
+						copyButton,
+					);
+
+					const actions = {
+						type: "element" as const,
+						tagName: "div",
+						properties: {
+							className: ["code-actions"],
+							...(isPlainText ? { dataPlaintext: "true" } : {}),
+						},
+						children,
+					} as Element;
+
 					if (!node.children) {
 						node.children = [];
 					}
-					node.children.push(copyButton);
+					node.children.push(actions);
 				}
 
 				traverse(context.renderData.blockAst);
