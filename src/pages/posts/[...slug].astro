@@ -39,6 +39,19 @@ const logoURL = new URL(
 	siteURL,
 ).href;
 const updatedDate = entry.data.updated ?? entry.data.published;
+const currentYear = entry.data.published.getUTCFullYear();
+// 相邻文章与当前文章同年时只显示“几月几日”，跨年时显示完整年月日
+const formatNeighborDate = (value: Date | string | undefined) => {
+	if (!value) return "";
+	const d = new Date(value);
+	const year = d.getUTCFullYear();
+	const month = d.getUTCMonth() + 1;
+	const day = d.getUTCDate();
+	if (year === currentYear) return `${month}月${day}日`;
+	return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+};
+const nextPublished = formatNeighborDate(entry.data.nextPublished);
+const prevPublished = formatNeighborDate(entry.data.prevPublished);
 
 const jsonLd = {
 	"@context": "https://schema.org",
@@ -147,25 +160,31 @@ const jsonLd = {
         </div>
     </div>
 
-    <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full">
+    <div class="flex flex-row items-center justify-between mb-4 gap-3 px-4 w-full">
         <a href={entry.data.nextSlug ? getPostUrlBySlug(entry.data.nextSlug) : "#"}
-           class:list={["w-full font-bold overflow-hidden active:scale-95", {"pointer-events-none": !entry.data.nextSlug}]}>
-            {entry.data.nextSlug && <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-start gap-4" >
-                <Icon name="tabler:chevron-left" class="size-5 shrink-0 text-[var(--primary)]" />
-                <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75">
-                    {entry.data.nextTitle}
+           class:list={["group flex flex-1 min-w-0 items-center gap-3 py-2 active:opacity-70", {"pointer-events-none": !entry.data.nextSlug}]}>
+            {entry.data.nextSlug && <>
+                <Icon name="tabler:arrow-badge-left" class="size-8 shrink-0 text-[var(--primary)] transition-transform duration-200 ease-out group-hover:scale-125 group-hover:-translate-x-0.5" />
+                <div class="flex min-w-0 flex-col gap-0.5 transition-transform duration-200 ease-out group-hover:-translate-x-1">
+                    <div class="overflow-hidden text-ellipsis whitespace-nowrap font-heading font-bold text-lg md:text-xl text-black/75 dark:text-white/75">
+                        {entry.data.nextTitle}
+                    </div>
+                    {nextPublished && <div class="font-mono text-sm tabular-nums text-black/50 dark:text-white/50">{nextPublished}</div>}
                 </div>
-            </div>}
+            </>}
         </a>
 
         <a href={entry.data.prevSlug ? getPostUrlBySlug(entry.data.prevSlug) : "#"}
-           class:list={["w-full font-bold overflow-hidden active:scale-95", {"pointer-events-none": !entry.data.prevSlug}]}>
-            {entry.data.prevSlug && <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-end gap-4">
-                <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75">
-                    {entry.data.prevTitle}
+           class:list={["group flex flex-1 min-w-0 items-center justify-end gap-3 py-2 text-right active:opacity-70", {"pointer-events-none": !entry.data.prevSlug}]}>
+            {entry.data.prevSlug && <>
+                <div class="flex min-w-0 flex-col items-end gap-0.5 transition-transform duration-200 ease-out group-hover:translate-x-1">
+                    <div class="max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-heading font-bold text-lg md:text-xl text-black/75 dark:text-white/75">
+                        {entry.data.prevTitle}
+                    </div>
+                    {prevPublished && <div class="font-mono text-sm tabular-nums text-black/50 dark:text-white/50">{prevPublished}</div>}
                 </div>
-                <Icon name="tabler:chevron-right" class="size-5 shrink-0 text-[var(--primary)]" />
-            </div>}
+                <Icon name="tabler:arrow-badge-right" class="size-8 shrink-0 text-[var(--primary)] transition-transform duration-200 ease-out group-hover:scale-125 group-hover:translate-x-0.5" />
+            </>}
         </a>
     </div>
 
