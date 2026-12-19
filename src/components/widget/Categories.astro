@@ -27,7 +27,7 @@ const style = Astro.props.style;
             badge={String(c.count)}
         >
             <span class="flex items-center gap-2">
-                <span aria-hidden="true" class="icon-[tabler--folder] size-4.5 shrink-0"></span>
+                <span aria-hidden="true" class:list={["size-4.5 shrink-0", c.name.trim() === "未分类" ? "icon-[tabler--folders-off]" : "icon-[tabler--folder]"]}></span>
                 <span class="truncate">{c.name.trim()}</span>
             </span>
         </ButtonLink>
