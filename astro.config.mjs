@@ -11,6 +11,7 @@ import { defineConfig } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
 import astroTakumi from "astro-takumi";
+import { h } from "hastscript";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
@@ -174,6 +175,12 @@ export default defineConfig({
 	],
 	markdown: {
 		processor: unified({
+			remarkRehype: {
+				footnoteBackContent(_, occurrence) {
+					const icon = h("span.footnote-back-icon", { ariaHidden: "true" });
+					return occurrence > 1 ? [icon, h("sup", String(occurrence))] : icon;
+				},
+			},
 			remarkPlugins: [
 				remarkMath,
 				remarkReadingTime,

@@ -1,13 +1,30 @@
 .custom-md {
+    position: relative;
+    isolation: isolate;
     font-weight: var(--font-weight-normal);
+
+    .footnote-line {
+        @apply absolute -z-10 rounded-md pointer-events-none;
+        transform: translateY(-50%);
+    }
 
     h1 {
         @apply text-3xl;
     }
 
-    h1, h2, h3, h4, h5, h6 {
-        scroll-margin-top: 1rem;
+    h1, h2, h3, h4, h5, h6, a[data-footnote-ref] {
+        scroll-margin-top: 2rem;
+        @apply rounded-md;
+    }
 
+    .footnote-back-icon {
+        @apply icon-[tabler--arrow-back-up];
+        width: 1.1em;
+        height: 1.1em;
+        vertical-align: -0.17em;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
         a.anchor {
             @apply inline-grid place-items-center rounded-md select-none no-underline text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)];
             margin-left: 0.25em;
