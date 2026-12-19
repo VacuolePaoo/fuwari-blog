@@ -20,9 +20,9 @@ const showTOC = variant === "toc" && siteConfig.toc.enable;
     <div id="sidebar-panel" class="w-full h-full">
         {variant === "toc" ? (
             showTOC && (
-                <div id="sidebar-toc-sticky" class="transition-all duration-700 flex flex-col w-full top-4 sticky">
+                <toc-drawer id="sidebar-toc-sticky" aria-label="文章目录" class="transition-all duration-700 flex flex-col w-full top-4 sticky">
                     <TOCWidget headings={headings}></TOCWidget>
-                </div>
+                </toc-drawer>
             )
         ) : (
             <>
@@ -37,3 +37,70 @@ const showTOC = variant === "toc" && siteConfig.toc.enable;
         )}
     </div>
 </div>
+
+<style is:global>
+    @media (width < 64rem) {
+        #sidebar[data-sidebar-variant="toc"] { display: contents; }
+        #sidebar[data-sidebar-variant="toc"] > #sidebar-panel { display: contents; }
+        #main-grid:has(#sidebar[data-sidebar-variant="toc"]) { grid-template-rows: 1fr auto; }
+        body:has(#sidebar-toc-sticky a[href^="#"]) #mobile-toc-trigger { display: flex; }
+        #sidebar-toc-sticky {
+            display: none;
+            position: fixed;
+            inset: max(1rem, env(safe-area-inset-top)) auto auto max(1rem, env(safe-area-inset-left));
+            margin: 0;
+            padding: 0;
+            border: 0;
+            width: min(85vw, 22rem);
+            max-width: none;
+            height: fit-content;
+            max-height: calc(100dvh - 2rem);
+            overflow: hidden;
+            background: transparent;
+            color: inherit;
+            translate: -100% 0;
+            transition: translate 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+        }
+        #sidebar-toc-sticky:popover-open { display: flex; translate: 0; }
+        #sidebar-toc-sticky .toc-scroll-area { max-height: calc(100dvh - 7.25rem); }
+        #sidebar-toc-sticky::backdrop {
+            /* 遮罩取当前主题色下的背景色：随主题色相与深浅色模式变化，保持低饱和 */
+            background-color: var(--page-bg);
+            opacity: 0;
+            transition: opacity 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+        }
+        #sidebar-toc-sticky:popover-open::backdrop { opacity: .82; }
+        @starting-style {
+            #sidebar-toc-sticky:popover-open { translate: -100% 0; }
+            #sidebar-toc-sticky:popover-open::backdrop { opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #sidebar-toc-sticky, #sidebar-toc-sticky::backdrop { transition: none; }
+        }
+    }
+</style>
+
+<script>
+    class TocDrawer extends HTMLElement {
+        private mobile = matchMedia("(width < 64rem)");
+        private syncMode = () => {
+            if (this.mobile.matches) this.setAttribute("popover", "auto");
+            else this.removeAttribute("popover");
+        };
+        private closeOnLink = (event: MouseEvent) => {
+            if (event.target instanceof Element && event.target.closest("a") && this.matches(":popover-open")) {
+                this.hidePopover();
+            }
+        };
+        connectedCallback() {
+            this.syncMode();
+            this.mobile.addEventListener("change", this.syncMode);
+            this.addEventListener("click", this.closeOnLink);
+        }
+        disconnectedCallback() {
+            this.mobile.removeEventListener("change", this.syncMode);
+            this.removeEventListener("click", this.closeOnLink);
+        }
+    }
+    if (!customElements.get("toc-drawer")) customElements.define("toc-drawer", TocDrawer);
+</script>

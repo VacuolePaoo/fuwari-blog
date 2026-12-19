@@ -30,15 +30,15 @@ const maxLevel = siteConfig.toc.depth;
     ">
                 <div class:list={["transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold",
                     {
-                        "bg-[var(--toc-badge-bg)] text-[var(--btn-content)]": heading.depth == minDepth,
+                        "toc-number bg-[var(--toc-badge-bg)] text-[var(--btn-content)]": heading.depth == minDepth,
                         "ml-4": heading.depth == minDepth + 1,
                         "ml-8": heading.depth == minDepth + 2,
                     }
                 ]}
                 >
                     {heading.depth == minDepth && heading1Count++}
-                    {heading.depth == minDepth + 1 && <div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div>}
-                    {heading.depth == minDepth + 2 && <div class="transition w-1.5 h-1.5 rounded-xs bg-black/5 dark:bg-white/10"></div>}
+                    {heading.depth == minDepth + 1 && <div class="toc-dot transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div>}
+                    {heading.depth == minDepth + 2 && <div class="toc-dot transition w-1.5 h-1.5 rounded-xs bg-black/5 dark:bg-white/10"></div>}
                 </div>
                 <div class:list={["transition text-sm min-w-0 flex-1 break-words", {
                     "text-50": heading.depth == minDepth || heading.depth == minDepth + 1,
@@ -49,6 +49,15 @@ const maxLevel = siteConfig.toc.depth;
     <div id="active-indicator" style="opacity: 0; top: 0; height: 0" class:list={[{'hidden': headings.length == 0}, "-z-10 absolute bg-[var(--toc-btn-hover)] left-0 right-0 rounded-xl transition-all " +
         "group-hover:bg-transparent border-2 border-[var(--toc-btn-hover)] group-hover:border-[var(--toc-btn-active)] border-dashed"]}></div>
 </table-of-contents>}
+
+<style>
+    a[aria-current="location"] :is(.toc-number, .toc-dot) {
+        background-color: var(--primary);
+    }
+    a[aria-current="location"] .toc-number {
+        color: var(--card-bg);
+    }
+</style>
 
 <script>
 class TableOfContents extends HTMLElement {
@@ -68,6 +77,28 @@ class TableOfContents extends HTMLElement {
     updateFrame?: number;
     visibleStart = -1;
     visibleEnd = -1;
+    currentIndex = -1;
+
+    updateCurrentHeading = () => {
+        const first = this.headings.find(Boolean);
+        if (!first) return;
+        const readingLine = (parseFloat(getComputedStyle(first).scrollMarginTop) || 0) + 1;
+        let index = -1;
+        for (let i = 0; i < this.headings.length; i++) {
+            const heading = this.headings[i];
+            if (!heading) continue;
+            const top = heading.getBoundingClientRect().top;
+            if (top > readingLine) {
+                if (index < 0 && top < window.innerHeight) index = i;
+                break;
+            }
+            index = i;
+        }
+        if (index === this.currentIndex) return;
+        this.tocEntries[this.currentIndex]?.removeAttribute("aria-current");
+        this.tocEntries[index]?.setAttribute("aria-current", "location");
+        this.currentIndex = index;
+    };
 
     constructor() {
         super();
@@ -188,6 +219,7 @@ class TableOfContents extends HTMLElement {
             this.updateFrame = undefined;
             if (!this.isConnected) return;
             this.toggleActiveHeading();
+            this.updateCurrentHeading();
             this.scrollToActiveHeading();
         });
     };
@@ -317,6 +349,8 @@ class TableOfContents extends HTMLElement {
             }
         }
         this.active = new Array(this.tocEntries.length).fill(false);
+        window.addEventListener("scroll", this.updateCurrentHeading, { passive: true });
+        window.addEventListener("resize", this.updateCurrentHeading);
 
         this.sections.forEach((section) => {
             if (section) this.observer.observe(section);
@@ -340,6 +374,10 @@ class TableOfContents extends HTMLElement {
         this.resizeObserver?.disconnect();
         this.resizeObserver = undefined;
         this.observer.disconnect();
+        window.removeEventListener("scroll", this.updateCurrentHeading);
+        window.removeEventListener("resize", this.updateCurrentHeading);
+        this.tocEntries[this.currentIndex]?.removeAttribute("aria-current");
+        this.currentIndex = -1;
         this.removeEventListener("click", this.handleAnchorClick, true);
         this.tocEl = null;
         this.activeIndicator = null;
