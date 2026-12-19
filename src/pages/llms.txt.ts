@@ -5,7 +5,7 @@ import type { APIContext } from "astro";
 import { siteConfig } from "@/config";
 
 export async function GET(context: APIContext) {
-	const site = context.site ?? new URL("https://fuwari.vercel.app/");
+	const site = context.site ?? new URL("https://www.vacu.top/");
 	const absoluteUrl = (path: string) => new URL(url(path), site).href;
 	const posts = await getSortedPosts();
 	const specs = (await getCollection("spec")).sort((a, b) =>

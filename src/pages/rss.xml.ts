@@ -12,7 +12,7 @@ export async function GET(context: APIContext) {
 	return rss({
 		title: siteConfig.title,
 		description: siteConfig.subtitle || "No description",
-		site: context.site ?? "https://fuwari.vercel.app",
+		site: context.site ?? "https://www.vacu.top/",
 		items: blog.map((post) => ({
 			title: post.data.title,
 			pubDate: post.data.published,

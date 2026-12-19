@@ -1,16 +1,16 @@
+import * as fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import svelte from "@astrojs/svelte";
-import { unified } from "@astrojs/markdown-remark";
-import tailwindcss from "@tailwindcss/vite";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import swup from "@swup/astro";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
 import astroTakumi from "astro-takumi";
-import { defineConfig } from "astro/config";
-import * as fs from "node:fs";
-import { fileURLToPath } from "node:url";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
@@ -19,9 +19,17 @@ import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
-import { expressiveCodeConfig, siteConfig } from "./src/config.ts";
+import { fontSubsetIntegration } from "./scripts/subset-fonts.mjs";
 import { OG_FONT_FAMILIES } from "./src/components/takumi/theme.ts";
+import { expressiveCodeConfig, siteConfig } from "./src/config.ts";
+import {
+	CONTENT_IMAGE_AVIF_QUALITY,
+	CONTENT_IMAGE_SIZES,
+	CONTENT_IMAGE_WEBP_QUALITY,
+	CONTENT_IMAGE_WIDTHS,
+} from "./src/constants/constants.ts";
 import { createOgRenderer } from "./src/og/renderer.tsx";
+import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
@@ -29,14 +37,6 @@ import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import remarkResponsiveImages from "./src/plugins/remark-responsive-images.mjs";
-import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
-import { fontSubsetIntegration } from "./scripts/subset-fonts.mjs";
-import {
-	CONTENT_IMAGE_AVIF_QUALITY,
-	CONTENT_IMAGE_SIZES,
-	CONTENT_IMAGE_WEBP_QUALITY,
-	CONTENT_IMAGE_WIDTHS,
-} from "./src/constants/constants.ts";
 
 const readFont = (path) => {
 	let cache;
@@ -86,7 +86,7 @@ const ogFonts = [
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://fuwari.vercel.app/",
+	site: "https://www.vacu.top/",
 	base: "/",
 	trailingSlash: "always",
 	// 保持 v6 的 HTML 空白行为
@@ -100,7 +100,8 @@ export default defineConfig({
 			// when the Tailwind class `transition-all` is used
 			containers: ["main"],
 			smoothScrolling: {
-				offset: (target) => Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0,
+				offset: (target) =>
+					Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0,
 			},
 			cache: true,
 			preload: true,
@@ -116,12 +117,12 @@ export default defineConfig({
 				pluginCollapsibleSections(),
 				pluginLineNumbers(),
 				pluginLanguageBadge(),
-				pluginCustomCopyButton()
+				pluginCustomCopyButton(),
 			],
 			defaultProps: {
 				wrap: true,
 				overridesByLang: {
-					'shellsession': {
+					shellsession: {
 						showLineNumbers: false,
 					},
 				},
@@ -131,7 +132,8 @@ export default defineConfig({
 				borderRadius: "0.75rem",
 				borderColor: "none",
 				codeFontSize: "0.875rem",
-				codeFontFamily: "'Cascadia Code Variable', 'Cascadia Code', 'MiSans VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+				codeFontFamily:
+					"'Cascadia Code Variable', 'Cascadia Code', 'MiSans VF', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
 				codeLineHeight: "1.5rem",
 				frames: {
 					editorBackground: "var(--codeblock-bg)",
@@ -142,17 +144,17 @@ export default defineConfig({
 					editorActiveTabIndicatorBottomColor: "var(--primary)",
 					editorActiveTabIndicatorTopColor: "none",
 					editorTabBarBorderBottomColor: "var(--codeblock-topbar-bg)",
-					terminalTitlebarBorderBottomColor: "none"
+					terminalTitlebarBorderBottomColor: "none",
 				},
 				textMarkers: {
 					delHue: 0,
 					insHue: 180,
-					markHue: 250
-				}
+					markHue: 250,
+				},
 			},
 			frames: {
 				showCopyToClipboardButton: false,
-			}
+			},
 		}),
 		svelte(),
 		astroTakumi({
@@ -235,7 +237,13 @@ export default defineConfig({
 		plugins: [tailwindcss()],
 		build: {
 			// 保留必要的厂商前缀
-			cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"],
+			cssTarget: [
+				"chrome111",
+				"edge111",
+				"firefox114",
+				"safari16.4",
+				"ios16.4",
+			],
 			rollupOptions: {
 				onwarn(warning, warn) {
 					// temporarily suppress this warning

@@ -6,7 +6,7 @@ import type { APIContext } from "astro";
 import { profileConfig, siteConfig } from "@/config";
 
 export async function GET(context: APIContext) {
-	const site = context.site ?? new URL("https://fuwari.vercel.app/");
+	const site = context.site ?? new URL("https://www.vacu.top/");
 	const posts = await getSortedPosts();
 	const absoluteUrl = (path: string) => new URL(url(path), site).href;
 	const feedUrl = absoluteUrl("/atom.xml");
