@@ -28,6 +28,15 @@
 @import "./twikoo/twikoo.css";
 @import "./twikoo/theme.css";
 
+@font-face {
+	font-family: "MiSans Age";
+	src: url("../assets/fonts/MiSansAge.woff2") format("woff2");
+	font-weight: 550;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0030-0039, U+5C81;
+}
+
 @layer base {
 	html, body {
 		font-weight: var(--font-weight-normal);

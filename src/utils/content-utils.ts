@@ -1,4 +1,4 @@
-import { type CollectionEntry, getCollection } from "astro:content";
+import { type CollectionEntry, getCollection, render } from "astro:content";
 import { getCategoryUrl } from "@utils/url-utils.ts";
 
 // // Retrieve posts and sort them by publication date
@@ -34,15 +34,22 @@ export async function getSortedPosts() {
 export type PostForList = {
 	id: string;
 	data: CollectionEntry<"posts">["data"];
+	words: number;
 };
 export async function getSortedPostsList(): Promise<PostForList[]> {
 	const sortedFullPosts = await getRawSortedPosts();
 
-	// delete post.body
-	const sortedPostsList = sortedFullPosts.map((post) => ({
-		id: post.id,
-		data: post.data,
-	}));
+	// delete post.body, keep word count for archive stats
+	const sortedPostsList = await Promise.all(
+		sortedFullPosts.map(async (post) => {
+			const { remarkPluginFrontmatter } = await render(post);
+			return {
+				id: post.id,
+				data: post.data,
+				words: Number(remarkPluginFrontmatter.words ?? 0),
+			};
+		}),
+	);
 
 	return sortedPostsList;
 }

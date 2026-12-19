@@ -12,6 +12,10 @@ tags = params.has("tag") ? params.getAll("tag") : [];
 categories = params.has("category") ? params.getAll("category") : [];
 const uncategorized = params.get("uncategorized");
 
+// 分类 / 标签筛选时在主区域顶部显示的标题
+const filterNames = uncategorized ? ["未分类"] : [...categories, ...tags];
+const filterTitle = filterNames.join("、");
+
 interface Post {
 	id: string;
 	data: {
@@ -19,7 +23,9 @@ interface Post {
 		tags: string[];
 		category?: string;
 		published: Date;
+		draft?: boolean;
 	};
+	words: number;
 }
 
 interface Group {
@@ -30,7 +36,17 @@ interface Group {
 let groups: Group[] = [];
 
 function formatDate(date: Date) {
-	return `${date.getMonth() + 1}月${date.getDate()}日`;
+	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const day = String(date.getDate()).padStart(2, "0");
+	return `${month}/${day}`;
+}
+
+function formatWords(words: number) {
+	const rounded = Math.round(words);
+	if (rounded >= 10000) {
+		return `${(rounded / 10000).toFixed(2).replace(/\.?0+$/, "")}万字`;
+	}
+	return `${rounded}字`;
 }
 
 const maxVisibleTags = 3;
@@ -80,9 +96,24 @@ onMount(async () => {
 </script>
 
 <div class="card-base px-8 py-6">
+    {#if filterTitle}
+        <div class="relative mb-2">
+            <h2
+                    class="transition w-full block font-heading font-bold mb-3
+                    text-3xl md:text-[2.25rem]/[2.75rem]
+                    text-black/90 dark:text-white/90
+                    md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
+                    before:absolute before:top-[0.75rem] before:left-[-1.125rem]
+            ">
+                {filterTitle}
+            </h2>
+        </div>
+    {/if}
     {#each groups as group}
-        <div>
-            <div class="flex flex-row w-full items-center h-[3.75rem]">
+        {@const age = group.year - birthYear}
+        {@const totalWords = group.posts.reduce((sum, post) => sum + (Number(post.words) || 0), 0)}
+        <div class="group/year relative isolate">
+            <div class="relative z-10 flex flex-row w-full items-center h-[3.75rem]">
                 <div class="w-[24%] md:w-[14%] text-right text-xl md:text-2xl font-bold text-75 transition">
                     {group.year}
                 </div>
@@ -92,21 +123,42 @@ onMount(async () => {
                   -outline-offset-[2px] z-50 outline-3"
                     ></div>
                 </div>
-                <div class="inline-flex items-center gap-2 rounded-full bg-[var(--btn-regular-bg)] px-3 py-1 text-xs md:text-sm font-medium text-75 whitespace-nowrap transition">
-                    <span>{group.year - birthYear} 岁</span>
-                    <span aria-hidden="true" class="h-3 w-px bg-[var(--line-divider)]"></span>
-                    <span>{group.posts.length} 篇文章</span>
+            </div>
+
+            <!-- age, swaps to word / post count on hover -->
+            <div class="absolute right-0 top-[19px] md:top-[15.5px] z-20 cursor-default select-none" role="group" aria-label={`${age} 岁，${formatWords(totalWords)}，${group.posts.length} 篇`}>
+                <div class="grid">
+                    <div
+                            aria-hidden="true"
+                            class="archive-age col-start-1 row-start-1 justify-self-end self-start pointer-events-none text-transparent transition-opacity duration-300 ease-out group-hover/year:opacity-0"
+                    >
+                        <div class="archive-age-outline">
+                            <span class="text-[3.25rem] md:text-[4.5rem]">{age}</span>
+                            <span class="ml-1 mt-[5px] text-[1.625rem] md:mt-[6px] md:text-[2rem]">岁</span>
+                        </div>
+                        <div class="archive-age-fill">
+                            <span class="text-[3.25rem] md:text-[4.5rem]">{age}</span>
+                            <span class="ml-1 mt-[5px] text-[1.625rem] md:mt-[6px] md:text-[2rem]">岁</span>
+                        </div>
+                    </div>
+                    <div
+                            aria-hidden="true"
+                            class="archive-stats col-start-1 row-start-1 justify-self-end self-start pointer-events-none flex items-baseline gap-2 md:gap-2.5 whitespace-nowrap pt-[3px] md:pt-[5px] font-mono font-light tabular-nums text-lg md:text-2xl leading-none text-50 opacity-0 transition-opacity duration-300 ease-out group-hover/year:opacity-100"
+                    >
+                        <span>{formatWords(totalWords)}</span>
+                        <span>{group.posts.length}篇</span>
+                    </div>
                 </div>
             </div>
 
             {#each group.posts as post}
                 <a
                         href={getPostUrlBySlug(post.id)}
-                        class="group btn-plain !block h-10 w-full rounded-lg hover:text-[initial]"
+                        class="group btn-plain relative z-30 !block h-10 w-full rounded-lg hover:text-[initial]"
                 >
                     <div class="flex flex-row justify-start items-center h-full">
                         <!-- date -->
-                        <div class="w-[24%] md:w-[14%] transition text-sm text-right text-50 whitespace-nowrap">
+                        <div class="w-[24%] md:w-[14%] transition font-mono tabular-nums text-base text-right text-50 whitespace-nowrap">
                             {formatDate(post.data.published)}
                         </div>
 
@@ -125,10 +177,10 @@ onMount(async () => {
                         <!-- post title -->
                         <div
                                 class="min-w-0 flex-1 text-left font-heading font-bold
-                     group-hover:translate-x-1 transition-all group-hover:text-[var(--primary)]
+                     transition-all group-hover:text-[var(--primary)]
                      text-75 pr-8 md:pr-3 truncate"
                         >
-                            {post.data.title}
+                            {#if post.data.draft}<span role="img" aria-label="草稿" title="草稿" class="icon-[tabler--eye-closed] inline-block size-4 align-[-0.15em] mr-1.5 text-[var(--primary)]"></span>{/if}{post.data.title}
                         </div>
 
                         <!-- tag list -->
@@ -149,3 +201,36 @@ onMount(async () => {
         </div>
     {/each}
 </div>
+
+<style>
+    .archive-age {
+        display: grid;
+        font-family: "MiSans Age", var(--font-heading);
+        font-weight: 550;
+        line-height: 1;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0, 0, 0, 0.4) 76%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0, 0, 0, 0.4) 76%, transparent 100%);
+    }
+
+    .archive-age-outline,
+    .archive-age-fill {
+        grid-area: 1 / 1;
+        display: inline-flex;
+        align-items: flex-start;
+        white-space: nowrap;
+    }
+
+    .archive-age-outline {
+        --age-stroke: rgba(0, 0, 0, 0.24);
+        color: var(--age-stroke);
+        -webkit-text-stroke: 3px var(--age-stroke);
+    }
+
+    :global(.dark) .archive-age-outline {
+        --age-stroke: rgba(255, 255, 255, 0.26);
+    }
+
+    .archive-age-fill {
+        color: var(--card-bg);
+    }
+</style>
