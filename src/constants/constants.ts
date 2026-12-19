@@ -19,5 +19,12 @@ export const BANNER_IMAGE_WIDTHS = [640, 960, 1280, 1600, 1920, 2560];
 export const BANNER_IMAGE_SIZES = "100vw";
 export const BANNER_IMAGE_QUALITY = 75;
 
+// Article content image (cover & markdown inline) responsive settings
+export const CONTENT_IMAGE_WIDTH = 1080;
+export const CONTENT_IMAGE_WIDTHS = [480, 768, 1080, 1440, 1920];
+export const CONTENT_IMAGE_SIZES = "(max-width: 1024px) calc(100vw - 3rem), 52rem";
+export const CONTENT_IMAGE_AVIF_QUALITY = 55;
+export const CONTENT_IMAGE_WEBP_QUALITY = 75;
+
 // Page width: rem
 export const PAGE_WIDTH = 75;

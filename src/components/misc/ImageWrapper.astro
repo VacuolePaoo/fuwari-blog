@@ -1,6 +1,10 @@
 ---
 import type { ImageQuality } from "astro";
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
+import {
+	CONTENT_IMAGE_AVIF_QUALITY,
+	CONTENT_IMAGE_WEBP_QUALITY,
+} from "../../constants/constants";
 import { resolveLocalImage } from "../../utils/image-utils";
 import { url } from "../../utils/url-utils";
 
@@ -19,6 +23,10 @@ interface Props {
 	quality?: ImageQuality;
 	/** Load eagerly with high priority (for above-the-fold images such as the banner). */
 	priority?: boolean;
+	/** Render as AVIF + WebP <picture> with separate quality settings. */
+	picture?: boolean;
+	avifQuality?: ImageQuality;
+	webpQuality?: ImageQuality;
 }
 
 const {
@@ -33,6 +41,9 @@ const {
 	sizes,
 	quality,
 	priority = false,
+	picture = false,
+	avifQuality = CONTENT_IMAGE_AVIF_QUALITY,
+	webpQuality = CONTENT_IMAGE_WEBP_QUALITY,
 } = Astro.props;
 const className = Astro.props.class;
 
@@ -48,10 +59,60 @@ const img = isLocal ? await resolveLocalImage(src, basePath) : undefined;
 
 const imageClass = "w-full h-full object-cover";
 const imageStyle = `object-position: ${position}`;
+
+let pictureData:
+	| {
+			avifSrcSet: string;
+			webpSrcSet: string;
+			webpSrc: string;
+			width?: number;
+			height?: number;
+			sizes?: string;
+	  }
+	| undefined;
+
+if (picture && isLocal && img) {
+	const shared = {
+		src: img,
+		alt: alt || "",
+		width,
+		height,
+		...(widths ? { widths, sizes } : {}),
+	};
+	const [avif, webp] = await Promise.all([
+		getImage({ ...shared, format: "avif", quality: avifQuality }),
+		getImage({ ...shared, format: "webp", quality: webpQuality }),
+	]);
+	pictureData = {
+		avifSrcSet: avif.srcSet.attribute,
+		webpSrcSet: webp.srcSet.attribute,
+		webpSrc: webp.src,
+		width: webp.attributes.width,
+		height: webp.attributes.height,
+		sizes,
+	};
+}
 ---
 <div id={id} class:list={[className, 'overflow-hidden relative']}>
     <div class="transition absolute inset-0 dark:bg-black/10 pointer-events-none"></div>
-    {isLocal && img && (
+    {pictureData ? (
+        <picture class="contents">
+            <source type="image/avif" srcset={pictureData.avifSrcSet} sizes={pictureData.sizes} />
+            <img
+                src={pictureData.webpSrc}
+                srcset={pictureData.webpSrcSet || undefined}
+                sizes={pictureData.sizes}
+                width={pictureData.width}
+                height={pictureData.height}
+                alt={alt || ""}
+                class={imageClass}
+                style={imageStyle}
+                loading={priority ? "eager" : "lazy"}
+                decoding={priority ? "sync" : "async"}
+                fetchpriority={priority ? "high" : undefined}
+            />
+        </picture>
+    ) : isLocal && img ? (
         <Image
             src={img}
             alt={alt || ""}
@@ -63,8 +124,7 @@ const imageStyle = `object-position: ${position}`;
             priority={priority}
             {...(widths ? { widths, sizes } : {})}
         />
-    )}
-    {!isLocal && (
+    ) : (
         <img
             src={isPublic ? url(src) : src}
             alt={alt || ""}

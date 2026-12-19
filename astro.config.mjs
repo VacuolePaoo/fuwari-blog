@@ -28,8 +28,15 @@ import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
+import remarkResponsiveImages from "./src/plugins/remark-responsive-images.mjs";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 import { fontSubsetIntegration } from "./scripts/subset-fonts.mjs";
+import {
+	CONTENT_IMAGE_AVIF_QUALITY,
+	CONTENT_IMAGE_SIZES,
+	CONTENT_IMAGE_WEBP_QUALITY,
+	CONTENT_IMAGE_WIDTHS,
+} from "./src/constants/constants.ts";
 
 const readFont = (path) => {
 	let cache;
@@ -170,6 +177,15 @@ export default defineConfig({
 				remarkMath,
 				remarkReadingTime,
 				remarkExcerpt,
+				[
+					remarkResponsiveImages,
+					{
+						widths: CONTENT_IMAGE_WIDTHS,
+						sizes: CONTENT_IMAGE_SIZES,
+						avifQuality: CONTENT_IMAGE_AVIF_QUALITY,
+						webpQuality: CONTENT_IMAGE_WEBP_QUALITY,
+					},
+				],
 				remarkGithubAdmonitionsToDirectives,
 				remarkDirective,
 				remarkSectionize,

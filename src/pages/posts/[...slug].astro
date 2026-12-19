@@ -12,6 +12,11 @@ import { licenseConfig } from "src/config";
 import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
 import { profileConfig, siteConfig } from "../../config";
+import {
+	CONTENT_IMAGE_SIZES,
+	CONTENT_IMAGE_WIDTH,
+	CONTENT_IMAGE_WIDTHS,
+} from "../../constants/constants";
 
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
@@ -126,7 +131,9 @@ const jsonLd = {
             <!-- always show cover as long as it has one -->
 
             {entry.data.image &&
-                <ImageWrapper id="post-cover" src={entry.data.image} basePath={coverBasePath} class="mb-8 rounded-xl banner-container onload-animation"/>
+                <ImageWrapper id="post-cover" src={entry.data.image} basePath={coverBasePath} picture
+                    width={CONTENT_IMAGE_WIDTH} widths={CONTENT_IMAGE_WIDTHS} sizes={CONTENT_IMAGE_SIZES}
+                    class="mb-8 rounded-xl banner-container onload-animation"/>
             }
 
 

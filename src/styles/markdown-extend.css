@@ -56,6 +56,9 @@
 .custom-md blockquote.admonition.bdm-caution:before {
   background: var(--admonitions-color-caution);
 }
+.custom-md picture {
+  display: contents;
+}
 .custom-md img {
   border-radius: 0.75rem;
 }

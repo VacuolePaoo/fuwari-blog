@@ -6,6 +6,7 @@ dist/
 
 # generated font subsets
 public/fonts/
+public/post-images/
 
 # dependencies
 node_modules/

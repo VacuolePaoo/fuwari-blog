@@ -1,0 +1,156 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+import { visit } from "unist-util-visit";
+
+const OUTPUT_DIR = fileURLToPath(
+	new URL("../../public/post-images/", import.meta.url),
+);
+const URL_PREFIX = "/post-images";
+
+// sharp 无法保留 gif 动图，svg 本身是矢量无需转码
+const SKIP_FORMATS = new Set(["svg", "gif"]);
+
+const inflight = new Map();
+
+function escapeHtml(value) {
+	return String(value)
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+}
+
+async function ensureVariant(buffer, format, width, quality, outFile) {
+	if (fs.existsSync(outFile)) return;
+	if (inflight.has(outFile)) return inflight.get(outFile);
+
+	const task = (async () => {
+		await fsp.mkdir(path.dirname(outFile), { recursive: true });
+		let pipeline = sharp(buffer).resize({ width, withoutEnlargement: true });
+		pipeline =
+			format === "avif"
+				? pipeline.avif({ quality })
+				: pipeline.webp({ quality });
+		const data = await pipeline.toBuffer();
+		const tmpFile = `${outFile}.${process.pid}.${crypto.randomBytes(4).toString("hex")}.tmp`;
+		await fsp.writeFile(tmpFile, data);
+		await fsp.rename(tmpFile, outFile);
+	})().finally(() => inflight.delete(outFile));
+
+	inflight.set(outFile, task);
+	return task;
+}
+
+/**
+ * 把 Markdown 正文里的本地图片转成 AVIF + WebP 双格式、多档宽度的 <picture>。
+ * 图片体积小、分辨率不高时直接跳过，交由 Astro 默认管线处理。
+ */
+export default function remarkResponsiveImages(options = {}) {
+	const widths = options.widths ?? [480, 768, 1080, 1440, 1920];
+	const sizes = options.sizes ?? "(max-width: 1024px) calc(100vw - 3rem), 52rem";
+	const avifQuality = options.avifQuality ?? 55;
+	const webpQuality = options.webpQuality ?? 75;
+
+	return async function transformer(tree, file) {
+		if (!tree || !file?.path) return;
+		const filePath =
+			file.path instanceof URL ? fileURLToPath(file.path) : String(file.path);
+
+		const images = [];
+		visit(tree, "image", (node, index, parent) => {
+			if (!parent || typeof index !== "number") return;
+			const src = node.url;
+			if (!src || typeof src !== "string") return;
+			// 外链、data URI、绝对路径（public 目录）保持原样
+			if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(src)) return;
+
+			const cleanSrc = src.split(/[?#]/)[0];
+			let decodedSrc = cleanSrc;
+			try {
+				decodedSrc = decodeURIComponent(cleanSrc);
+			} catch {}
+			const sourceFile = path.resolve(path.dirname(filePath), decodedSrc);
+			if (!fs.existsSync(sourceFile) || !fs.statSync(sourceFile).isFile()) return;
+
+			images.push({ node, index, parent, sourceFile });
+		});
+
+		for (const { node, index, parent, sourceFile } of images) {
+			try {
+				const buffer = await fsp.readFile(sourceFile);
+				const meta = await sharp(buffer).metadata();
+				if (!meta.width || !meta.format || SKIP_FORMATS.has(meta.format)) {
+					continue;
+				}
+
+				const hash = crypto
+					.createHash("sha1")
+					.update(buffer)
+					.digest("hex")
+					.slice(0, 8);
+				const ext = path.extname(sourceFile);
+				const baseName =
+					path
+						.basename(sourceFile, ext)
+						.toLowerCase()
+						.replace(/[^a-z0-9._-]+/g, "-")
+						.replace(/^-+|-+$/g, "") || "image";
+
+				let targetWidths = widths.filter((w) => w <= meta.width);
+				if (targetWidths.length === 0) targetWidths = [meta.width];
+				targetWidths = [...new Set(targetWidths)].sort((a, b) => a - b);
+
+				const variantUrls = new Map();
+				await Promise.all(
+					targetWidths.flatMap((width) =>
+						["avif", "webp"].map(async (format) => {
+							const fileName = `${baseName}-${hash}-${width}.${format}`;
+							await ensureVariant(
+								buffer,
+								format,
+								width,
+								format === "avif" ? avifQuality : webpQuality,
+								path.join(OUTPUT_DIR, fileName),
+							);
+							variantUrls.set(
+								`${format}:${width}`,
+								`${URL_PREFIX}/${fileName}`,
+							);
+						}),
+					),
+				);
+
+				const srcsetFor = (format) =>
+					targetWidths
+						.map((width) => `${variantUrls.get(`${format}:${width}`)} ${width}w`)
+						.join(", ");
+				const fallbackSrc = variantUrls.get(
+					`webp:${targetWidths[targetWidths.length - 1]}`,
+				);
+				const alt = escapeHtml(node.alt ?? "");
+				const titleAttr = node.title
+					? ` title="${escapeHtml(node.title)}"`
+					: "";
+				const sizesAttr = escapeHtml(sizes);
+
+				const html =
+					`<picture>` +
+					`<source type="image/avif" srcset="${srcsetFor("avif")}" sizes="${sizesAttr}">` +
+					`<img src="${fallbackSrc}" srcset="${srcsetFor("webp")}" sizes="${sizesAttr}" width="${meta.width}" height="${meta.height}" alt="${alt}"${titleAttr} loading="lazy" decoding="async">` +
+					`</picture>`;
+
+				parent.children[index] = { type: "html", value: html };
+			} catch (error) {
+				console.error(
+					`[remark-responsive-images] 处理图片失败: ${sourceFile}`,
+					error,
+				);
+			}
+		}
+	};
+}
