@@ -86,3 +86,31 @@ test("New article glyphs invalidate the manifest but reuse unchanged UI shards",
 	assert.equal(renamed.files.get("偏"), renamed.files.get("跟"));
 	assert.equal(renamed.files.get("博"), after.files.get("博"));
 });
+
+test("Client-only components on any page are grouped as UI", async (t) => {
+	const dir = await mkdtemp(path.join(tmpdir(), "misans-archive-"));
+	t.after(() => rm(dir, { recursive: true, force: true }));
+	await writeFile(
+		path.join(dir, "index.html"),
+		'<head></head><astro-island component-url="/theme.js"></astro-island>首页',
+	);
+	await writeFile(path.join(dir, "theme.js"), JSON.stringify("跟随系统"));
+	await writeFile(
+		path.join(dir, "archive.html"),
+		'<head></head><astro-island component-url="/archive-panel.js"></astro-island>归档页',
+	);
+	await writeFile(path.join(dir, "archive-panel.js"), JSON.stringify("归档面板"));
+	await writeFile(path.join(dir, "chunk.js"), JSON.stringify("控制台"));
+	await buildFontShards(dir, "/");
+	const html = await readFile(path.join(dir, "index.html"), "utf8");
+	const manifest = html.match(/fonts\/misans-[\da-f]+\.css/)[0];
+	const css = await readFile(path.join(dir, manifest), "utf8");
+	const files = new Map();
+	for (const [, name] of css.matchAll(/url\("\.\/(.+?)"\)/g)) {
+		const font = create(await readFile(path.join(dir, "fonts", name)));
+		for (const cp of font.characterSet)
+			files.set(String.fromCodePoint(cp), name);
+	}
+	assert.equal(files.get("归"), files.get("跟"));
+	assert.notEqual(files.get("归"), files.get("控"));
+});

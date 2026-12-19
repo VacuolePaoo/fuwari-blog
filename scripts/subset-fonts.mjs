@@ -64,15 +64,18 @@ export async function buildFontShards(root, base) {
 		const filename = path.join(file.parentPath, file.name);
 		const relative = path.relative(root, filename).split(path.sep).join("/");
 		const html = file.name.endsWith(".html");
-		if (html) pages.push(filename);
 		const content = await readFile(filename, "utf8");
 		const chars = characters(content);
-		if (/\.m?js$/i.test(file.name)) scripts.set(file.name, chars);
-		if (filename === path.join(root, "index.html")) {
-			// client:only 组件的界面文案只出现在对应的客户端入口中。
+		if (html) {
+			pages.push(filename);
+			// client:only 组件的界面文案只出现在对应的客户端入口中，
+			// 任意页面（如归档页的 ArchivePanel）用到的组件都算公共 UI。
 			for (const [, src] of content.matchAll(/\bcomponent-url="([^"]+)"/g)) {
 				components.add(path.basename(src));
 			}
+		}
+		if (/\.m?js$/i.test(file.name)) scripts.set(file.name, chars);
+		if (filename === path.join(root, "index.html")) {
 			// 排除结构化数据和内嵌脚本，完整内容仍由下面的全站扫描覆盖。
 			const visible = content
 				.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
