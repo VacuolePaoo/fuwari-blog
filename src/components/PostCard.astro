@@ -30,6 +30,7 @@ const {
 	category,
 	image,
 	description,
+	draft,
 	style,
 } = Astro.props;
 const className = Astro.props.class;
@@ -50,6 +51,7 @@ const coverBasePath = path.relative("src", path.dirname(entry.filePath ?? ""));
         before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
         before:absolute before:top-[35px] before:left-[18px] before:hidden md:before:block
         ">
+            {draft && <Icon name="tabler:eye-closed" title="草稿" class="inline size-6 align-[-0.15em] mr-2 text-[var(--primary)]"></Icon>}
             {title}
             <Icon class="inline size-6 text-[var(--primary)] md:hidden translate-y-1.5 absolute" name="tabler:chevron-right" ></Icon>
             <Icon class="text-[var(--primary)] size-6 transition hidden md:inline absolute translate-y-1.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0" name="tabler:chevron-right"></Icon>
@@ -89,7 +91,7 @@ const coverBasePath = path.relative("src", path.dirname(entry.filePath ?? ""));
         </div>
         <ImageWrapper src={image} basePath={coverBasePath} alt={title} picture
                   width={720} widths={[320, 400, 540, 720, 960, 1200]}
-                  sizes="(min-width: 64rem) 25rem, (min-width: 48rem) 28vw, calc(100vw - 2rem)"
+                  sizes="(min-width: 75rem) 15.26rem, (min-width: 64rem) calc(28vw - 5.74rem), (min-width: 48rem) calc(28vw - 0.56rem), calc(100vw - 2rem)"
                   class="w-full h-full">
         </ImageWrapper>
     </a>}

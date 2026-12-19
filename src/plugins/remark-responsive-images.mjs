@@ -13,6 +13,8 @@ const URL_PREFIX = "/post-images";
 
 // sharp 无法保留 gif 动图，svg 本身是矢量无需转码
 const SKIP_FORMATS = new Set(["svg", "gif"]);
+// 转码逻辑变化时递增，使旧缓存失效
+const PIPELINE_VERSION = "v2";
 
 const inflight = new Map();
 
@@ -31,7 +33,7 @@ async function ensureVariant(buffer, format, width, quality, outFile) {
 
 	const task = (async () => {
 		await fsp.mkdir(path.dirname(outFile), { recursive: true });
-		let pipeline = sharp(buffer).resize({ width, withoutEnlargement: true });
+		let pipeline = sharp(buffer).rotate().resize({ width, withoutEnlargement: true });
 		pipeline =
 			format === "avif"
 				? pipeline.avif({ quality })
@@ -52,7 +54,9 @@ async function ensureVariant(buffer, format, width, quality, outFile) {
  */
 export default function remarkResponsiveImages(options = {}) {
 	const widths = options.widths ?? [480, 768, 1080, 1440, 1920];
-	const sizes = options.sizes ?? "(max-width: 1024px) calc(100vw - 3rem), 52rem";
+	const sizes =
+		options.sizes ??
+		"(min-width: 75rem) 50rem, (min-width: 64rem) calc(100vw - 25rem), (min-width: 48rem) calc(100vw - 6.5rem), calc(100vw - 3rem)";
 	const avifQuality = options.avifQuality ?? 55;
 	const webpQuality = options.webpQuality ?? 75;
 
@@ -84,15 +88,30 @@ export default function remarkResponsiveImages(options = {}) {
 			try {
 				const buffer = await fsp.readFile(sourceFile);
 				const meta = await sharp(buffer).metadata();
-				if (!meta.width || !meta.format || SKIP_FORMATS.has(meta.format)) {
+				// 多帧动图（如动态 WebP）会被压成静态首帧，保持原样交给浏览器
+				if (
+					!meta.width ||
+					!meta.height ||
+					!meta.format ||
+					SKIP_FORMATS.has(meta.format) ||
+					(meta.pages ?? 1) > 1
+				) {
 					continue;
 				}
 
-				const hash = crypto
-					.createHash("sha1")
-					.update(buffer)
-					.digest("hex")
-					.slice(0, 8);
+				// EXIF 1–4 不交换宽高，5–8 需要顺时针/逆时针旋转 90°，宽高互换
+				const swapped = (meta.orientation ?? 1) >= 5;
+				const displayWidth = swapped ? meta.height : meta.width;
+				const displayHeight = swapped ? meta.width : meta.height;
+				const hashFor = (format) => {
+					const quality = format === "avif" ? avifQuality : webpQuality;
+					return crypto
+						.createHash("sha1")
+						.update(buffer)
+						.update(`${format}:${quality}:${PIPELINE_VERSION}`)
+						.digest("hex")
+						.slice(0, 8);
+				};
 				const ext = path.extname(sourceFile);
 				const baseName =
 					path
@@ -101,15 +120,15 @@ export default function remarkResponsiveImages(options = {}) {
 						.replace(/[^a-z0-9._-]+/g, "-")
 						.replace(/^-+|-+$/g, "") || "image";
 
-				let targetWidths = widths.filter((w) => w <= meta.width);
-				if (targetWidths.length === 0) targetWidths = [meta.width];
+				let targetWidths = widths.filter((w) => w <= displayWidth);
+				if (targetWidths.length === 0) targetWidths = [displayWidth];
 				targetWidths = [...new Set(targetWidths)].sort((a, b) => a - b);
 
 				const variantUrls = new Map();
 				await Promise.all(
 					targetWidths.flatMap((width) =>
 						["avif", "webp"].map(async (format) => {
-							const fileName = `${baseName}-${hash}-${width}.${format}`;
+							const fileName = `${baseName}-${hashFor(format)}-${width}.${format}`;
 							await ensureVariant(
 								buffer,
 								format,
@@ -141,7 +160,7 @@ export default function remarkResponsiveImages(options = {}) {
 				const html =
 					`<picture>` +
 					`<source type="image/avif" srcset="${srcsetFor("avif")}" sizes="${sizesAttr}">` +
-					`<img src="${fallbackSrc}" srcset="${srcsetFor("webp")}" sizes="${sizesAttr}" width="${meta.width}" height="${meta.height}" alt="${alt}"${titleAttr} loading="lazy" decoding="async">` +
+					`<img src="${fallbackSrc}" srcset="${srcsetFor("webp")}" sizes="${sizesAttr}" width="${displayWidth}" height="${displayHeight}" alt="${alt}"${titleAttr} loading="lazy" decoding="async">` +
 					`</picture>`;
 
 				parent.children[index] = { type: "html", value: html };
