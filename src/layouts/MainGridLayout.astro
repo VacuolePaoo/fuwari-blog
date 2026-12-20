@@ -69,8 +69,7 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 </div>
 
 <!-- Banner -->
-{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`} style={`top: ${-bannerHeightExtend}vh`}
-    data-depth={bannerDepth}>
+{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`} style={`top: ${-bannerHeightExtend}vh`}>
     <ImageWrapper id="banner" alt="" class:list={["object-cover h-full transition duration-700 opacity-0 scale-105"]}
                   src={siteConfig.banner.src} position={siteConfig.banner.position}
                   width={BANNER_IMAGE_WIDTH} widths={BANNER_IMAGE_WIDTHS} sizes={BANNER_IMAGE_SIZES} picture avifQuality={BANNER_IMAGE_QUALITY} priority
@@ -79,38 +78,97 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 </div>}
 
 <script>
-	const depth = document.getElementById("banner-wrapper")?.dataset.depth;
 	const image = document.querySelector<HTMLImageElement>("#banner img");
-	if (depth && image && window.isSecureContext) {
+	if (image && window.isSecureContext) {
 		const motion = matchMedia("(prefers-reduced-motion: reduce)");
 		const layer = document.createElement("img-auto-parallax");
 		layer.className = "absolute inset-0 w-full h-full object-cover";
 		layer.style.objectPosition = image.style.objectPosition;
+		layer.style.transition = "opacity 350ms ease";
 		layer.setAttribute("aria-hidden", "true");
 		layer.setAttribute("alt", "");
-		layer.setAttribute("src-depth", depth);
 		layer.setAttribute("trigger-hover-target", "document");
 
-		async function update() {
-			if (motion.matches) {
-				layer.remove();
+		let currentDepth: string | undefined;
+		let session: AbortController | undefined;
+
+		function syncBanner(event?: Event) {
+			// Swup replaces main, while the banner and its static picture persist.
+			const depth = motion.matches ? undefined : document.querySelector("main")?.dataset.bannerDepth;
+			if (depth === currentDepth && !motion.matches) return;
+			currentDepth = depth;
+			session?.abort();
+
+			if (!depth) {
+				if (!layer.isConnected) return;
+				layer.style.opacity = "0";
+				if (motion.matches) {
+					layer.remove();
+					return;
+				}
+				// Wait for the actual transition, even if page replacement delays a frame.
+				const transitions = layer.getAnimations().map(animation => animation.finished);
+				void Promise.allSettled(transitions).then(() => {
+					if (!currentDepth) layer.remove();
+				});
 				return;
 			}
-			if (!image?.naturalWidth) return;
-			try {
-				await import("img-auto-parallax/define");
-				if (motion.matches || !image.isConnected) return;
-				layer.setAttribute("src", image.currentSrc);
-				// Keep the dark-mode overlay above the effect and the picture as fallback.
-				if (!layer.isConnected) image.closest("#banner")?.prepend(layer);
-			} catch (error) {
-				console.warn("Banner parallax unavailable", error);
+
+			session = new AbortController();
+			const { signal } = session;
+			layer.setAttribute("src-depth", depth);
+			const intent = new AbortController();
+			signal.addEventListener("abort", () => intent.abort(), { once: true });
+
+			async function update() {
+				if (!image?.naturalWidth || signal.aborted) return;
+				try {
+					const { defineImgAutoParallax } = await import("img-auto-parallax");
+					if (signal.aborted || !image.isConnected) return;
+					defineImgAutoParallax();
+					layer.setAttribute("src", image.currentSrc);
+					// Keep the original dark overlay above both image layers.
+					if (!layer.isConnected) image.closest("#banner")?.prepend(layer);
+					requestAnimationFrame(() => {
+						if (!signal.aborted) layer.style.opacity = "1";
+					});
+				} catch (error) {
+					console.warn("Banner parallax unavailable", error);
+				}
+			}
+
+			function activate() {
+				intent.abort();
+				image?.addEventListener("load", update, { signal });
+				if (image?.complete) void update();
+			}
+
+			if (event || window.scrollY) {
+				activate();
+				return;
+			}
+			const options = { passive: true, signal: intent.signal };
+			for (const event of ["pointermove", "pointerdown", "touchstart", "scroll"]) {
+				window.addEventListener(event, activate, options);
+			}
+			if (matchMedia("(hover: none) and (pointer: coarse)").matches) {
+				window.addEventListener("deviceorientation", event => {
+					if (event.beta != null && event.gamma != null) activate();
+				}, options);
+				if ("requestPermission" in (window.DeviceOrientationEvent ?? {})) {
+					// A click can reach the fallback before the GPU layer is ready.
+					void import("img-auto-parallax").then(({ getGyroPermission, requestGyroPermission }) => {
+						image?.addEventListener("click", () => {
+							if (getGyroPermission() === "prompt") void requestGyroPermission();
+						}, { once: true, signal });
+					}).catch(error => console.warn("Banner gyro unavailable", error));
+				}
 			}
 		}
 
-		image.addEventListener("load", update);
-		motion.addEventListener("change", update);
-		if (image.complete) update();
+		syncBanner();
+		document.addEventListener("swup:content:replace", syncBanner);
+		motion.addEventListener("change", syncBanner);
 	}
 </script>
 
@@ -136,7 +194,7 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 
             <SideBar class="row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-2 lg:col-span-1 lg:max-w-[17.5rem] onload-animation" headings={headings}></SideBar>
 
-            <main tabindex="-1" id="swup-container" class="transition-swup-fade col-span-2 lg:col-span-1 overflow-hidden">
+            <main data-banner-depth={setOGTypeArticle ? undefined : bannerDepth} tabindex="-1" id="swup-container" class="transition-swup-fade col-span-2 lg:col-span-1 overflow-hidden">
                 <div id="content-wrapper" class="onload-animation">
                     <!-- the overflow-hidden here prevent long text break the layout-->
                     <!-- make id different from windows.swup global property -->
