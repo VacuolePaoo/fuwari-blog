@@ -15,9 +15,6 @@
     "format": "biome format --write ./src",
     "lint": "biome check --write ./src",
     "friends:validate": "node scripts/friends/validate.mjs",
-    "friends:labels": "node scripts/friends/setup-labels.mjs",
-    "friends:dry-run": "node scripts/friends/dry-run.mjs",
-    "friends:test": "node --test scripts/friends/friends.test.mjs",
     "preinstall": "npx only-allow pnpm"
   },
   "dependencies": {
