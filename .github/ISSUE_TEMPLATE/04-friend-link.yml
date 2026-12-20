@@ -1,0 +1,62 @@
+name: 友链申请
+description: 申请将你的站点添加到本站友链页面
+title: "[友链申请] "
+labels: ["友链申请", "友链：待审核"]
+body:
+  - type: markdown
+    attributes:
+      value: "站长会人工审核，通过后收录并决定分类。"
+  - type: input
+    id: site-name
+    attributes:
+      label: 站点名称
+      description: 最多 24 个字
+      placeholder: 山间来信
+    validations:
+      required: true
+  - type: input
+    id: site-url
+    attributes:
+      label: 站点主页
+      placeholder: https://example.com
+    validations:
+      required: true
+  - type: input
+    id: avatar-url
+    attributes:
+      label: 头像地址
+      description: 图片直链，JPG / PNG / WebP / GIF，不支持 SVG
+      placeholder: https://example.com/avatar.png
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: 一句话简介
+      description: 最多 60 个字
+      placeholder: 记录日常、读书与折腾
+    validations:
+      required: true
+  - type: input
+    id: feed-url
+    attributes:
+      label: RSS / Atom 订阅地址
+      description: 选填
+      placeholder: https://example.com/rss.xml
+  - type: input
+    id: backlink-url
+    attributes:
+      label: 友链页或回链地址
+      description: 选填
+      placeholder: https://example.com/friends
+  - type: checkboxes
+    id: declarations
+    attributes:
+      label: 确认事项
+      options:
+        - label: 站点可正常访问，内容合规
+          required: true
+        - label: 同意在友链页面展示以上信息
+          required: true
+        - label: 站点已添加本站（vacu.top）的友链
+          required: true
