@@ -6,6 +6,7 @@ import "@fontsource-variable/cascadia-code/wght-italic.css";
 import "../styles/global.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import FriendsActions from "@components/FriendsActions.astro";
 import HeadingLinks from "@components/misc/HeadingLinks.astro";
 import { profileConfig, siteConfig } from "@/config";
 import { getImage } from "astro:assets";
@@ -266,6 +267,7 @@ const bannerOffset =
 	>
 		<ConfigCarrier></ConfigCarrier>
 		<HeadingLinks />
+		<FriendsActions />
 		<slot />
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->

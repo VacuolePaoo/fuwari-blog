@@ -155,6 +155,11 @@
     height: var(--collapsedHeight);
 }
 
+/* 友链卡片在客户端洗牌完成前暂停入场动画，避免先按 YAML 顺序闪现 */
+[data-friends-grid]:not([data-shuffled]) > [data-friend-card] {
+    animation-play-state: paused;
+}
+
 .custom-md spoiler {
   @apply bg-[var(--codeblock-bg)] hover:bg-transparent px-1 py-0.5 overflow-hidden rounded-md transition-all duration-150;
 

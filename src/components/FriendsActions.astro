@@ -1,0 +1,105 @@
+---
+// 友链页的全局交互：分类内卡片随机排序、随机串门、头像加载失败占位。
+// 挂载在 Layout 中而不是页面内，这样通过 Swup 从其他页面切到友链页时事件依然有效。
+---
+
+<script>
+	import { shuffleFriendGrids } from "../utils/friends-shuffle";
+
+	let lastRandomIndex = -1;
+
+	function announce(message: string) {
+		const status = document.getElementById("friend-action-status");
+		if (status) status.textContent = message;
+	}
+
+	type SwupVisit = { to?: { document?: Document } };
+	type SwupLike = {
+		hooks: {
+			before: (
+				event: "content:replace",
+				handler: (visit: SwupVisit) => void,
+			) => void;
+		};
+	};
+
+	function setupSwupFriendShuffle(): boolean {
+		const swup = (window as unknown as { swup?: SwupLike }).swup;
+		if (!swup?.hooks) return false;
+		// 在内容替换前直接对新文档洗牌，插入页面后不会再跳动，也不阻塞加载
+		swup.hooks.before("content:replace", (visit) => {
+			const nextDocument = visit.to?.document;
+			if (nextDocument) shuffleFriendGrids(nextDocument);
+		});
+		return true;
+	}
+
+	if (document.documentElement.dataset.friendsActionsReady !== "true") {
+		document.documentElement.dataset.friendsActionsReady = "true";
+
+		// 首屏：DOM 解析完成后立即洗牌，再恢复卡片入场动画
+		if (document.readyState === "loading") {
+			document.addEventListener(
+				"DOMContentLoaded",
+				() => shuffleFriendGrids(document),
+				{ once: true },
+			);
+		} else {
+			shuffleFriendGrids(document);
+		}
+
+		if (!setupSwupFriendShuffle()) {
+			document.addEventListener(
+				"swup:enable",
+				() => {
+					setupSwupFriendShuffle();
+				},
+				{ once: true },
+			);
+		}
+
+		// Swup 会替换页面主体，所以在持久的 document 上做一次事件委托
+		document.addEventListener("click", (event) => {
+			if (!(event.target instanceof Element)) return;
+
+			const randomButton = event.target.closest<HTMLButtonElement>(
+				"[data-friend-random]",
+			);
+			if (!randomButton) return;
+
+			const poolElement = document.getElementById("friends-random-pool");
+			let pool: { name: string; url: string }[] = [];
+			try {
+				const parsed: unknown = JSON.parse(poolElement?.textContent ?? "[]");
+				if (Array.isArray(parsed)) pool = parsed;
+			} catch {
+				pool = [];
+			}
+			if (pool.length === 0) return;
+
+			let index = Math.floor(Math.random() * pool.length);
+			if (pool.length > 1 && index === lastRandomIndex) {
+				index = (index + 1) % pool.length;
+			}
+			lastRandomIndex = index;
+			const picked = pool[index];
+			window.open(picked.url, "_blank", "noopener,noreferrer");
+			announce(`正在新窗口打开：${picked.name}`);
+		});
+
+		// 头像加载失败时隐藏图片，露出背后的首字占位
+		document.addEventListener(
+			"error",
+			(event) => {
+				const target = event.target;
+				if (
+					target instanceof HTMLImageElement &&
+					target.matches("img[data-friend-avatar]")
+				) {
+					target.hidden = true;
+				}
+			},
+			true,
+		);
+	}
+</script>

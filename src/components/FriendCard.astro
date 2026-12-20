@@ -1,0 +1,81 @@
+---
+import type { Friend } from "@utils/friends";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	friend: Friend;
+	class?: string;
+	style?: string;
+}
+
+const { friend, style } = Astro.props;
+const className = Astro.props.class;
+---
+
+<div
+	class:list={[
+		className,
+		"card-base group relative flex items-center gap-4 p-4 hover:bg-[var(--btn-plain-bg-hover)]",
+	]}
+	style={style}
+	data-friend-card
+>
+	<div class="relative size-16 shrink-0 overflow-hidden rounded-xl">
+		<div
+			aria-hidden="true"
+			class="absolute inset-0 flex items-center justify-center bg-[var(--btn-regular-bg)] font-heading text-2xl font-bold text-[var(--btn-content)]"
+		>
+			{friend.name.slice(0, 1)}
+		</div>
+		<img
+			src={friend.avatar}
+			alt=""
+			width={64}
+			height={64}
+			loading="lazy"
+			decoding="async"
+			data-friend-avatar
+			class="relative size-full object-cover"
+		/>
+		<div
+			aria-hidden="true"
+			class="pointer-events-none absolute inset-0 transition dark:bg-black/10"
+		>
+		</div>
+	</div>
+
+	<div class="min-w-0 flex-1">
+		<div class="flex items-center gap-1.5">
+			<h2 class="flex min-w-0 items-center font-heading text-lg font-bold text-90 transition-none group-hover:text-[var(--primary-text)]">
+				<span
+					aria-hidden="true"
+					class="mr-2 h-5 w-1 shrink-0 rounded-full bg-[var(--primary)] transition"
+				></span>
+				<a
+					href={friend.url}
+					target="_blank"
+					rel="noopener"
+					aria-label={`访问「${friend.name}」（在新窗口打开）`}
+					class="min-w-0 truncate rounded-sm transition-none after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+				>
+					{friend.name}
+				</a>
+			</h2>
+			{friend.feed && (
+				<a
+					href={friend.feed}
+					target="_blank"
+					rel="noopener"
+					aria-label={`订阅「${friend.name}」的 RSS`}
+					title="RSS 订阅"
+					class="relative z-10 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-50 transition-colors hover:text-[var(--primary-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+				>
+					<Icon name="tabler:rss" class="size-4" aria-hidden="true" />
+				</a>
+			)}
+		</div>
+		<p class="mt-1 line-clamp-2 text-sm leading-relaxed text-50">
+			{friend.description}
+		</p>
+	</div>
+</div>
