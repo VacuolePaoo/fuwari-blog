@@ -1,0 +1,130 @@
+---
+import { getEntry, render } from "astro:content";
+import FriendCard from "@components/FriendCard.astro";
+import Markdown from "@components/misc/Markdown.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getAllFriends, getFriendCategories } from "@utils/friends";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import { friendsConfig, siteConfig } from "../config";
+
+const friendCategories = getFriendCategories();
+const allFriends = getAllFriends(friendCategories);
+
+const friendsEntry = await getEntry("spec", "friends");
+if (!friendsEntry) {
+	throw new Error("缺少友链页描述正文，请创建 src/content/spec/friends.md");
+}
+const { Content } = await render(friendsEntry);
+
+const randomPool = JSON.stringify(
+	allFriends.map((friend) => ({ name: friend.name, url: friend.url })),
+).replace(/</g, "\\u003c");
+---
+
+<MainGridLayout title={friendsConfig.title} description={siteConfig.subtitle}>
+	<div class="flex flex-col gap-4">
+		<!-- 页面头图区：复用文章页标题与正文排版 -->
+		<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative">
+			<section
+				class="card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full"
+				aria-labelledby="friends-title"
+			>
+				<div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-8">
+					<div class="min-w-0 flex-1">
+						<div class="relative onload-animation">
+							<h1
+								id="friends-title"
+								class="transition w-full block font-heading font-bold mb-3
+								text-3xl md:text-[2.25rem]/[2.75rem]
+								text-black/90 dark:text-white/90
+								md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
+								before:absolute before:top-[0.75rem] before:left-[-1.125rem]
+								"
+							>
+								{friendsConfig.title}
+							</h1>
+						</div>
+						<Markdown class="markdown-content onload-animation [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+							<Content />
+						</Markdown>
+					</div>
+					<div class="flex shrink-0 flex-wrap items-center gap-2 onload-animation md:pt-1">
+						<a
+							href={url("/friends/opml.xml")}
+							target="_blank"
+							rel="noopener"
+							class="inline-flex h-9 shrink-0 items-center justify-center rounded-[0.625rem] border border-transparent bg-[var(--btn-regular-bg)] px-[0.95rem] text-[0.8125rem] font-medium leading-none text-black/75 transition hover:bg-[var(--btn-plain-bg-hover)] hover:text-[var(--primary-text)] active:scale-95 active:bg-[var(--btn-plain-bg-active)] active:text-[var(--primary-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] dark:text-white/75 dark:hover:text-[var(--primary-text)] dark:active:text-[var(--primary-text)]"
+						>
+							<span class="relative top-px inline-flex items-center justify-center gap-[0.35rem] leading-none">
+								<Icon name="tabler:rss" class="size-[1.05rem] shrink-0" aria-hidden="true" />
+								聚合地址
+							</span>
+						</a>
+						{allFriends.length > 0 && (
+							<button
+								type="button"
+								data-friend-random
+								class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-[0.625rem] border border-[var(--primary)] bg-[var(--primary)] px-[0.95rem] text-[0.8125rem] font-medium leading-none text-white shadow-[0_2px_8px_color-mix(in_oklab,var(--primary)_28%,transparent)] transition-[color,background-color,border-color,box-shadow,transform] duration-200 hover:border-transparent hover:bg-[color-mix(in_oklab,var(--primary)_86%,#fff)] hover:text-white active:scale-[0.97] active:border-transparent active:bg-[color-mix(in_oklab,var(--primary)_88%,#000)] active:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] dark:border-[var(--primary)] dark:text-[rgba(0,0,0,0.72)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.25)] dark:hover:border-transparent dark:hover:bg-[color-mix(in_oklab,var(--primary)_86%,#fff)] dark:hover:text-[rgba(0,0,0,0.72)] dark:active:border-transparent dark:active:bg-[color-mix(in_oklab,var(--primary)_88%,#000)] dark:active:text-[rgba(0,0,0,0.72)]"
+							>
+								<span class="relative top-px inline-flex items-center justify-center gap-[0.35rem] leading-none">
+									<Icon
+										name="tabler:arrows-shuffle"
+										class="size-[1.05rem] shrink-0 opacity-85"
+										aria-hidden="true"
+									/>
+									随机串门
+								</span>
+							</button>
+						)}
+					</div>
+				</div>
+			</section>
+		</div>
+
+		{friendCategories.length > 0 ? (
+			<div class="flex flex-col gap-8 md:gap-10">
+				{friendCategories.map((category, categoryIndex) => {
+					const headingId = `friends-category-${categoryIndex}`;
+					return (
+						<section class="flex flex-col gap-4" aria-labelledby={headingId}>
+							<div class="relative z-0 px-6 md:px-9 onload-animation">
+								<h2
+									id={headingId}
+									class="font-heading text-3xl leading-9 font-extrabold text-gray-900 transition dark:text-white"
+								>
+									{category.category}
+								</h2>
+								<Icon
+									name={category.icon}
+									class="pointer-events-none absolute -bottom-6 right-6 size-16 shrink-0 select-none text-[var(--card-bg)] [mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_100%)] md:right-9 md:size-[4.5rem]"
+									aria-hidden="true"
+								/>
+							</div>
+							<div class="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2" data-friends-grid>
+								{category.links.map((friend) => (
+									<FriendCard friend={friend} class="onload-animation" />
+								))}
+							</div>
+						</section>
+					);
+				})}
+			</div>
+		) : (
+			<div class="card-base onload-animation px-6 py-10 text-center text-50">
+				这里还没有友链。
+			</div>
+		)}
+	</div>
+
+	<span id="friend-action-status" class="sr-only" role="status" aria-live="polite"></span>
+	<script is:inline id="friends-random-pool" type="application/json" set:html={randomPool}></script>
+	<noscript>
+		<style is:inline>
+			[data-friends-grid] > [data-friend-card] {
+				opacity: 1;
+				animation: none;
+			}
+		</style>
+	</noscript>
+</MainGridLayout>

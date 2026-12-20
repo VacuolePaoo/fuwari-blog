@@ -65,6 +65,10 @@ export type LicenseConfig = {
 	url: string;
 };
 
+export type FriendsConfig = {
+	title: string;
+};
+
 export type LIGHT_DARK_MODE =
 	| typeof LIGHT_MODE
 	| typeof DARK_MODE

@@ -1,5 +1,6 @@
 import type {
 	ExpressiveCodeConfig,
+	FriendsConfig,
 	LicenseConfig,
 	NavBarConfig,
 	ProfileConfig,
@@ -51,6 +52,11 @@ export const navBarConfig: NavBarConfig = {
 			icon: "tabler:archive",
 		},
 		{
+			name: "友链",
+			url: "/friends/",
+			icon: "tabler:friends",
+		},
+		{
 			name: "关于",
 			url: "/about/",
 			icon: "tabler:lego",
@@ -87,6 +93,10 @@ export const licenseConfig: LicenseConfig = {
 	enable: true,
 	name: "CC BY-NC-SA 4.0",
 	url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+};
+
+export const friendsConfig: FriendsConfig = {
+	title: "友链",
 };
 
 export const expressiveCodeConfig: ExpressiveCodeConfig = {

@@ -1,0 +1,49 @@
+name: Friends Sync
+
+on:
+  issues:
+    types: [labeled, unlabeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: friends-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.event.action == 'labeled' &&
+      (startsWith(github.event.label.name, '友链分类：') ||
+      github.event.label.name == '友链：已通过' ||
+      github.event.label.name == '友链：已隐藏' ||
+      github.event.label.name == '友链：未通过')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e # v4.3.0
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync friend link labels to YAML
+        run: node scripts/friends/sync.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          TRIGGER_ACTOR: ${{ github.event.sender.login }}
