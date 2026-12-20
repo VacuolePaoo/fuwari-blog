@@ -79,6 +79,7 @@ const randomPool = JSON.stringify(
 						)}
 					</div>
 				</div>
+				<p id="friend-action-status" class="mt-2 text-sm text-[var(--primary-text)] empty:hidden" role="status"></p>
 			</section>
 		</div>
 
@@ -117,7 +118,6 @@ const randomPool = JSON.stringify(
 		)}
 	</div>
 
-	<span id="friend-action-status" class="sr-only" role="status" aria-live="polite"></span>
 	<script is:inline id="friends-random-pool" type="application/json" set:html={randomPool}></script>
 	<noscript>
 		<style is:inline>

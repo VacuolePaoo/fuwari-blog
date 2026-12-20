@@ -5,13 +5,9 @@
 
 <script>
 	import { shuffleFriendGrids } from "../utils/friends-shuffle";
+	import { showNavbarNotice } from "../utils/navbar-notice";
 
 	let lastRandomIndex = -1;
-
-	function announce(message: string) {
-		const status = document.getElementById("friend-action-status");
-		if (status) status.textContent = message;
-	}
 
 	type SwupVisit = { to?: { document?: Document } };
 	type SwupLike = {
@@ -59,13 +55,13 @@
 		}
 
 		// Swup 会替换页面主体，所以在持久的 document 上做一次事件委托
-		document.addEventListener("click", (event) => {
+		document.addEventListener("click", async (event) => {
 			if (!(event.target instanceof Element)) return;
 
 			const randomButton = event.target.closest<HTMLButtonElement>(
 				"[data-friend-random]",
 			);
-			if (!randomButton) return;
+			if (!randomButton || randomButton.disabled) return;
 
 			const poolElement = document.getElementById("friends-random-pool");
 			let pool: { name: string; url: string }[] = [];
@@ -81,10 +77,30 @@
 			if (pool.length > 1 && index === lastRandomIndex) {
 				index = (index + 1) % pool.length;
 			}
-			lastRandomIndex = index;
 			const picked = pool[index];
-			window.open(picked.url, "_blank", "noopener,noreferrer");
-			announce(`正在新窗口打开：${picked.name}`);
+			const status = document.getElementById("friend-action-status");
+			status?.replaceChildren();
+			randomButton.disabled = true;
+			try {
+				const result = await showNavbarNotice({
+					message: `即将前往「${picked.name}」`,
+					duration: 2000,
+					url: picked.url,
+				});
+				if (result === "busy") return;
+				lastRandomIndex = index;
+				if (result !== "done" && status) {
+					const link = document.createElement("a");
+					link.href = picked.url;
+					link.target = "_blank";
+					link.rel = "noopener noreferrer";
+					link.className = "underline";
+					link.textContent = picked.name;
+					status.append("未能自动打开，请点击访问 ", link);
+				}
+			} finally {
+				randomButton.disabled = false;
+			}
 		});
 
 		// 头像加载失败时隐藏图片，露出背后的首字占位
