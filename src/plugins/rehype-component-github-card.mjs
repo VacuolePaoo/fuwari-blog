@@ -15,7 +15,10 @@ export function GithubCardComponent(properties, children) {
 			'Invalid directive. ("github" directive must be leaf type "::github{repo="owner/repo"}")',
 		]);
 
-	if (!properties.repo || !properties.repo.includes("/"))
+	if (
+		typeof properties.repo !== "string" ||
+		!/^[-.\w]+\/[-.\w]+$/.test(properties.repo)
+	)
 		return h(
 			"div",
 			{ class: "hidden" },
@@ -52,7 +55,13 @@ export function GithubCardComponent(properties, children) {
 		`script#${cardUuid}-script`,
 		{ type: "text/javascript", defer: true },
 		`
-      fetch('https://api.github.com/repos/${repo}', { referrerPolicy: "no-referrer" }).then(response => response.json()).then(data => {
+      fetch('https://api.github.com/repos/${repo}', { referrerPolicy: "no-referrer" }).then(response => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+      }).then(data => {
+        const card = document.getElementById('${cardUuid}-card');
+        if (!card) return;
+        if (!data.owner) throw new Error("Missing repository owner");
         document.getElementById('${cardUuid}-description').innerText = data.description?.replace(/:[a-zA-Z0-9_]+:/g, '') || "Description not set";
         document.getElementById('${cardUuid}-language').innerText = data.language;
         document.getElementById('${cardUuid}-forks').innerText = Intl.NumberFormat('en-us', { notation: "compact", maximumFractionDigits: 1 }).format(data.forks).replaceAll("\u202f", '');
@@ -61,11 +70,12 @@ export function GithubCardComponent(properties, children) {
         avatarEl.style.backgroundImage = 'url(' + data.owner.avatar_url + ')';
         avatarEl.style.backgroundColor = 'transparent';
         document.getElementById('${cardUuid}-license').innerText = data.license?.spdx_id || "no-license";
-        document.getElementById('${cardUuid}-card').classList.remove("fetch-waiting");
-        console.log("[GITHUB-CARD] Loaded card for ${repo} | ${cardUuid}.")
-      }).catch(err => {
+        card.classList.remove("fetch-waiting");
+      }).catch(() => {
         const c = document.getElementById('${cardUuid}-card');
-        c?.classList.add("fetch-error");
+        if (!c) return;
+        c.classList.replace("fetch-waiting", "fetch-error");
+        c.querySelector(".gc-description").textContent = "暂时无法获取仓库信息，点击前往 GitHub 查看。";
         console.warn("[GITHUB-CARD] (Error) Loading card for ${repo} | ${cardUuid}.")
       })
     `,
