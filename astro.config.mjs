@@ -22,6 +22,7 @@ import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import { visit } from "unist-util-visit";
 import { fontSubsetIntegration } from "./scripts/subset-fonts.mjs";
+import process from "node:process";
 import { OG_FONT_FAMILIES } from "./src/components/takumi/theme.ts";
 import { expressiveCodeConfig, siteConfig } from "./src/config.ts";
 import {
@@ -102,11 +103,18 @@ const ogFonts = [
 	},
 ];
 
+// 由发布工作流按版本注入；未设置时不启用 CDN，资源保持同源。
+const assetCdnPrefix =
+	process.env.ASSET_CDN_PREFIX?.trim().replace(/\/+$/, "") || undefined;
+
 // https://astro.build/config
 export default defineConfig({
 	site: "https://www.vacu.top/",
 	base: "/",
 	trailingSlash: "always",
+	build: {
+		assetsPrefix: assetCdnPrefix,
+	},
 	// 保持 v6 的 HTML 空白行为
 	compressHTML: true,
 	integrations: [
