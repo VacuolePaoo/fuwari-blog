@@ -186,7 +186,7 @@ export default defineConfig({
 			render: createOgRenderer({
 				siteSubtitle: siteConfig.subtitle,
 				bannerImagePath: fileURLToPath(
-					new URL("./src/assets/images/banner.avif", import.meta.url),
+					new URL("./src/assets/images/banner.webp", import.meta.url),
 				),
 			}),
 		}),
