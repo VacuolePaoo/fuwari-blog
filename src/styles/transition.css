@@ -68,6 +68,16 @@ html.is-animating .transition-swup-fade {
     animation-delay: 400ms;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .onload-animation, .footer-reveal {
+        animation: none !important;
+        opacity: 1;
+    }
+    html.is-changing .transition-swup-fade, #banner {
+        transition-duration: 0s !important;
+    }
+}
+
 /* Post content */
 #post-container :nth-child(1) { animation-delay: calc(var(--content-delay) + 0ms) }
 #post-container :nth-child(2) { animation-delay: calc(var(--content-delay) + 50ms) }

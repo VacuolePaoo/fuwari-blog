@@ -269,6 +269,7 @@ const bannerOffset =
 		  data-banner-height-extend={bannerHeightExtend}
 		  data-overlayscrollbars-initialize
 	>
+		<a href="#swup-container" data-no-swup class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[1000] focus:rounded-lg focus:bg-[var(--card-bg)] focus:text-[var(--primary-text)] focus:p-3">跳到主要内容</a>
 		<ConfigCarrier></ConfigCarrier>
 		<HeadingLinks />
 		<FriendsActions />
@@ -295,7 +296,7 @@ const bannerOffset =
 	.enable-banner #top-row {
 		@apply h-[calc(var(--banner-height-home)_-_4.5rem)] transition-all duration-300
 	}
-	.navbar-hidden {
+	.navbar-hidden:not(:has(:focus-visible)) {
 		@apply opacity-0 -translate-y-16
 	}
 
@@ -419,26 +420,44 @@ function updateNavbarVisibility() {
 	});
 }
 
-function setClickOutsideToClose(panel: string, ignores: string[]) {
-	document.addEventListener("click", event => {
-		let panelDom = document.getElementById(panel);
-		let tDom = event.target;
-		if (!(tDom instanceof Node)) return;		// Ensure the event target is an HTML Node
-		for (let ig of ignores) {
-			let ie = document.getElementById(ig)
-			if (ie == tDom || (ie?.contains(tDom))) {
-				return;
-			}
+function markCurrentPage() {
+	for (const link of document.querySelectorAll<HTMLAnchorElement>("#navbar-controls a[href]")) {
+		if (link.id === "navbar-logo") continue;
+		if (link.origin === location.origin && pathsEqual(link.pathname, location.pathname)) {
+			link.setAttribute("aria-current", "page");
+		} else {
+			link.removeAttribute("aria-current");
 		}
-		// 搜索与主题设置面板由 client:only 组件稍后挂载，初始化完成前点击时可能还不存在
-		if (!panelDom) return;
-		panelDom.classList.add("float-panel-closed");
+	}
+}
+markCurrentPage();
+
+function setupPanel(panelId: string, triggerId: string) {
+	const trigger = document.getElementById(triggerId);
+	if (!trigger) return;
+	function close() {
+		document.getElementById(panelId)?.classList.add("float-panel-closed");
+		trigger?.setAttribute("aria-expanded", "false");
+	}
+	function closeOutside(event: Event) {
+		const target = event.target;
+		if (trigger?.getAttribute("aria-expanded") !== "true" || !(target instanceof Node) || trigger.contains(target)) return;
+		if (document.getElementById(panelId)?.contains(target)) {
+			if (event.type === "click" && panelId === "nav-menu-panel") close();
+			return;
+		}
+		close();
+	}
+	document.addEventListener("click", closeOutside);
+	document.addEventListener("focusin", closeOutside);
+	document.addEventListener("keydown", event => {
+		if (event.key !== "Escape" || trigger.getAttribute("aria-expanded") !== "true") return;
+		close();
+		trigger.focus({ preventScroll: true });
 	});
 }
-setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
-setClickOutsideToClose("nav-menu-panel", ["nav-menu-switch"])
-setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-switch"])
-
+setupPanel("display-setting", "display-settings-switch");
+setupPanel("nav-menu-panel", "nav-menu-switch");
 
 function loadTheme() {
 	const theme = getStoredTheme()
@@ -645,6 +664,7 @@ const setup = () => {
 		}
 	});
 	window.swup.hooks.on('page:view', () => {
+		markCurrentPage();
 		updateNavbarVisibility()
 		// hide the temp high element when the transition is done
 		const heightExtend = document.getElementById('page-height-extend')

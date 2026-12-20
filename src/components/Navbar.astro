@@ -39,17 +39,17 @@ const { brand, links } = navBarConfig;
             <!--<SearchPanel client:load>-->
             <Search client:only="svelte"></Search>
             {!siteConfig.themeColor.fixed && (
-                    <button aria-label="显示设置" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
+                    <button aria-label="显示设置" aria-controls="display-setting" aria-expanded="false" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
                         <Icon name="tabler:palette" class="text-[1.25rem]"></Icon>
                     </button>
             )}
             <LightDarkSwitch client:only="svelte"></LightDarkSwitch>
-            <button aria-label="导航菜单" aria-controls="nav-menu-panel" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
-                <Icon name="tabler:menu-2" class="text-[1.25rem]"></Icon>
+            <button aria-label="导航菜单" aria-expanded="false" aria-controls="nav-menu-panel" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
+                <Icon aria-hidden="true" name="tabler:menu-2" class="text-[1.25rem]"></Icon>
             </button>
         </div>
         <NavMenuPanel links={links}></NavMenuPanel>
-        <DisplaySettings client:only="svelte"></DisplaySettings>
+        {!siteConfig.themeColor.fixed && <DisplaySettings client:only="svelte" />}
     </div>
     <div id="navbar-notice" hidden>
         <div id="navbar-notice-progress"></div>
@@ -135,17 +135,14 @@ if (document.documentElement.dataset.navbarControlsReady !== "true") {
         }
     });
 
-    const settingBtn = document.getElementById("display-settings-switch");
-    if (settingBtn) {
-        settingBtn.onclick = function () {
-            document.getElementById("display-setting")?.classList.toggle("float-panel-closed");
-        };
-    }
-
-    const menuBtn = document.getElementById("nav-menu-switch");
-    if (menuBtn) {
-        menuBtn.onclick = function () {
-            document.getElementById("nav-menu-panel")?.classList.toggle("float-panel-closed");
+    for (const id of ["display-settings-switch", "nav-menu-switch"]) {
+        const button = document.getElementById(id);
+        if (!button) continue;
+        button.onclick = () => {
+            const panel = document.getElementById(button.getAttribute("aria-controls")!);
+            if (!panel) return;
+            const closed = panel.classList.toggle("float-panel-closed");
+            button.setAttribute("aria-expanded", String(!closed));
         };
     }
 }

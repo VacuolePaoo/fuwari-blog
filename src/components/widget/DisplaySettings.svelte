@@ -21,7 +21,7 @@ $: if (hue || hue === 0) {
         >
             主题色
             <button aria-label="恢复默认设置" class="btn-regular w-7 h-7 rounded-md  active:scale-90 will-change-transform"
-                    class:opacity-0={hue === defaultHue} class:pointer-events-none={hue === defaultHue} on:click={resetHue}>
+                    disabled={hue === defaultHue} class:opacity-0={hue === defaultHue} class:pointer-events-none={hue === defaultHue} on:click={resetHue}>
                 <span aria-hidden="true" class="icon-[tabler--rotate-2] size-4 text-[var(--btn-content)]"></span>
             </button>
         </div>
