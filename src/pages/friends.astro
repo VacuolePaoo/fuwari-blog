@@ -22,7 +22,7 @@ const randomPool = JSON.stringify(
 ).replace(/</g, "\\u003c");
 ---
 
-<MainGridLayout title={friendsConfig.title} description={siteConfig.subtitle}>
+<MainGridLayout title={friendsConfig.title} description={`${siteConfig.title}的友链，按分类浏览朋友们的站点，随机访问或下载 OPML 订阅列表。`}>
 	<div class="flex flex-col gap-4">
 		<!-- 页面头图区：复用文章页标题与正文排版 -->
 		<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative">

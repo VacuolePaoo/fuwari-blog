@@ -13,7 +13,7 @@ if (!aboutPost) {
 
 const { Content } = await render(aboutPost);
 ---
-<MainGridLayout title="关于" description={siteConfig.subtitle}>
+<MainGridLayout title="关于" description={`关于${siteConfig.title}，了解本站使用的 Fuwari 主题、项目仓库与图片来源。`}>
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
         <div class="card-base z-10 px-9 py-6 relative w-full ">
             <Markdown class="mt-2">

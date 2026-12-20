@@ -2,7 +2,7 @@ import { getCollection } from "astro:content";
 import { getSortedPosts } from "@utils/content-utils";
 import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
-import { siteConfig } from "@/config";
+import { friendsConfig, siteConfig } from "@/config";
 
 export async function GET(context: APIContext) {
 	const site = context.site ?? new URL("https://www.vacu.top/");
@@ -26,7 +26,16 @@ export async function GET(context: APIContext) {
 		"",
 		"## Pages",
 		"",
-		...specs.map((entry) => absoluteUrl(`/${entry.id}/`)),
+		`- [归档](${absoluteUrl("/archive/")})`,
+		...specs.map((entry) => {
+			const name =
+				entry.id === "friends"
+					? friendsConfig.title
+					: entry.id === "about"
+						? "关于"
+						: entry.id;
+			return `- [${name}](${absoluteUrl(`/${entry.id}/`)})`;
+		}),
 		"",
 	];
 

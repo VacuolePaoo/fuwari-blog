@@ -17,7 +17,8 @@ const { page } = Astro.props;
 const len = page.data.length;
 ---
 
-<MainGridLayout>
+<MainGridLayout title={page.currentPage > 1 ? `文章列表 · 第 ${page.currentPage} 页` : undefined}
+    description={page.currentPage > 1 ? `第 ${page.currentPage} 页的文章，收录《${page.data[0].data.title}》等。` : undefined}>
     <h1 class="sr-only">文章列表</h1>
     <PostPage page={page}></PostPage>
     <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
