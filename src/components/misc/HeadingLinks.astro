@@ -1,48 +1,51 @@
 <span id="copy-status" class="sr-only" role="status"></span>
 
 <script>
-// Swup replaces the article, so listen once on the persistent document.
-const status = document.getElementById("copy-status");
-const attempts = new WeakMap<HTMLElement, symbol>();
+// Swup reloads scripts on every page view, so only bind the persistent document listener once.
+if (document.documentElement.dataset.headingLinksReady !== "true") {
+    document.documentElement.dataset.headingLinksReady = "true";
+    const status = document.getElementById("copy-status");
+    const attempts = new WeakMap<HTMLElement, symbol>();
 
-document.addEventListener("click", async (event) => {
-    if (!(event.target instanceof Element) || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    document.addEventListener("click", async (event) => {
+        if (!(event.target instanceof Element) || event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-    const button = event.target.closest<HTMLButtonElement>("button[data-share-text]");
-    const link = event.target.closest<HTMLAnchorElement>('.custom-md a.anchor[href^="#"]');
-    const control = button ?? link;
-    if (!control) return;
+        const button = event.target.closest<HTMLButtonElement>("button[data-share-text]");
+        const link = event.target.closest<HTMLAnchorElement>('.custom-md a.anchor[href^="#"]');
+        const control = button ?? link;
+        if (!control) return;
 
-    let text = button?.dataset.shareText;
-    if (link?.hash) {
-        // Keep normal fragment navigation independent of clipboard permissions.
-        const url = new URL(import.meta.env.SITE ?? location.origin);
-        url.pathname = location.pathname;
-        url.hash = link.hash;
-        text = url.href;
-    }
-    if (!text) return;
+        let text = button?.dataset.shareText;
+        if (link?.hash) {
+            // Keep normal fragment navigation independent of clipboard permissions.
+            const url = new URL(import.meta.env.SITE ?? location.origin);
+            url.pathname = location.pathname;
+            url.hash = link.hash;
+            text = url.href;
+        }
+        if (!text) return;
 
-    const attempt = Symbol();
-    attempts.set(control, attempt);
-    let result: "success" | "error";
-    try {
-        await navigator.clipboard.writeText(text);
-        result = "success";
-    } catch {
-        result = "error";
-    }
+        const attempt = Symbol();
+        attempts.set(control, attempt);
+        let result: "success" | "error";
+        try {
+            await navigator.clipboard.writeText(text);
+            result = "success";
+        } catch {
+            result = "error";
+        }
 
-    if (!control.isConnected || attempts.get(control) !== attempt) return;
-    control.dataset.copyState = result;
-    const subject = button ? "分享文案" : "标题链接";
-    if (status) status.textContent = subject + (result === "success" ? "已复制" : "复制失败");
+        if (!control.isConnected || attempts.get(control) !== attempt) return;
+        control.dataset.copyState = result;
+        const subject = button ? "分享文案" : "标题链接";
+        if (status) status.textContent = subject + (result === "success" ? "已复制" : "复制失败");
 
-    window.setTimeout(() => {
-        if (attempts.get(control) !== attempt) return;
-        delete control.dataset.copyState;
-        attempts.delete(control);
-    }, 1600);
-});
+        window.setTimeout(() => {
+            if (attempts.get(control) !== attempt) return;
+            delete control.dataset.copyState;
+            attempts.delete(control);
+        }, 1600);
+    });
+}
 </script>
