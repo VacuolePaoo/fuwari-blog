@@ -20,7 +20,13 @@
 
 - category: 好友
   icon: tabler:lego
-  links: []
+  links:
+    - name: Yunsen的小窝
+      url: https://blog.imysen.com
+      avatar: avatars/friend-9.webp
+      description: 行之，皆为乐意
+      date: 2026-12-20
+      issue: https://github.com/VacuolePaoo/fuwari-blog/issues/9
 - category: 精选
   icon: tabler:sparkle-highlight
   links: []
