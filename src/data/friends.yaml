@@ -29,7 +29,14 @@
       issue: https://github.com/VacuolePaoo/fuwari-blog/issues/9
 - category: 精选
   icon: tabler:sparkle-highlight
-  links: []
+  links:
+    - name: 纸鹿摸鱼处
+      url: https://blog.zhilu.site
+      avatar: avatars/friend-10.webp
+      description: 纸鹿至麓不知路，支炉制露不止漉
+      feed: https://blog.zhilu.site/atom.xml
+      date: 2026-12-20
+      issue: https://github.com/VacuolePaoo/fuwari-blog/issues/10
 - category: 技术
   icon: tabler:code
   links: []
