@@ -2,7 +2,7 @@ import type { Swup } from "@swup/astro/client";
 
 const TRANSFORM_TRANSITION_FALLBACK_MS = 800;
 
-function waitForLayoutTransition(): Promise<void> {
+export function waitForLayoutTransition(): Promise<void> {
 	const grid = document.getElementById("main-grid");
 	if (!grid) return Promise.resolve();
 

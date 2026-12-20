@@ -362,6 +362,7 @@ import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
 import { setupFooterTransitions } from "../utils/footer";
 import { setupHeadingScroll } from "../utils/heading-scroll";
+import { setupReadingPosition } from "../utils/reading-position";
 import { shouldHideNavbar } from "../utils/navbar-notice";
 import { setupSidebarTransitions } from "../utils/sidebar";
 import {
@@ -607,6 +608,7 @@ init();
 
 const setup = () => {
 	setupHeadingScroll(window.swup);
+	setupReadingPosition(window.swup);
 	setupSidebarTransitions(window.swup);
 	setupFooterTransitions(window.swup);
 	// TODO: temp solution to change the height of the banner
