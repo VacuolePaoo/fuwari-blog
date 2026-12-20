@@ -18,11 +18,25 @@ html.is-animating .transition-swup-fade {
     }
 }
 
+@keyframes fade-in-down {
+    0% {
+        transform: translateY(-2rem);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
 /* Main components */
 .onload-animation {
     opacity: 0;
     animation: 300ms fade-in-up;
     animation-fill-mode: forwards;
+}
+#navbar.onload-animation {
+    animation-name: fade-in-down;
 }
 #navbar {
     animation-delay: 0ms
@@ -38,6 +52,17 @@ html.is-animating .transition-swup-fade {
 }
 .footer {
     animation-delay: 250ms;
+}
+/* 页面切换时先隐藏 footer，待主区域高度动画结束后再在目标位置入场 */
+.footer-switching {
+    opacity: 0 !important;
+    transition: none !important;
+    pointer-events: none;
+}
+.footer-reveal {
+    opacity: 0;
+    animation: 300ms fade-in-up;
+    animation-fill-mode: forwards;
 }
 #banner-credit {
     animation-delay: 400ms;

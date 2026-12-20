@@ -15,12 +15,12 @@ const footerLinks = [
 ---
 
 <footer class="footer col-span-2 onload-animation transition rounded-t-[var(--radius-large)] bg-[var(--card-bg)] px-6 py-6">
-    <div class="transition text-50 text-base flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="transition text-50 text-base flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="text-left">
             <div>&copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}</div>
             <div>基于 <a class="transition link text-[var(--primary-text)] font-medium" target="_blank" rel="noopener" href="https://github.com/saicaca/fuwari">Fuwari</a> 开发</div>
         </div>
-        <nav aria-label="订阅与站点链接" class="flex flex-wrap items-center gap-x-4 gap-y-2 self-end sm:self-auto sm:justify-end">
+        <nav aria-label="订阅与站点链接" class="flex flex-wrap items-center justify-start gap-x-4 gap-y-2 sm:justify-end">
             {footerLinks.map((item) => (
                 <a
                     class="transition link px-2 -mx-2 text-[var(--primary-text)] font-medium inline-flex items-center gap-1.5 whitespace-nowrap"

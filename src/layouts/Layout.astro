@@ -326,6 +326,7 @@ import {
 } from 'overlayscrollbars';
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
+import { setupFooterTransitions } from "../utils/footer";
 import { setupHeadingScroll } from "../utils/heading-scroll";
 import { setupSidebarTransitions } from "../utils/sidebar";
 import {
@@ -517,7 +518,10 @@ function settleEntranceAnimations() {
 	document.addEventListener('animationend', (event) => {
 		const target = event.target;
 		if (!(target instanceof Element)) return;
-		if (event.animationName === 'fade-in-up' && target.classList.contains('onload-animation')) {
+		if (
+			(event.animationName === 'fade-in-up' || event.animationName === 'fade-in-down') &&
+			target.classList.contains('onload-animation')
+		) {
 			target.classList.remove('onload-animation');
 		}
 	});
@@ -573,6 +577,7 @@ init();
 const setup = () => {
 	setupHeadingScroll(window.swup);
 	setupSidebarTransitions(window.swup);
+	setupFooterTransitions(window.swup);
 	// TODO: temp solution to change the height of the banner
 /*
 	window.swup.hooks.on('animation:out:start', () => {
