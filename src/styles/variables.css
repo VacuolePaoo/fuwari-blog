@@ -1,6 +1,14 @@
 :root {
   --radius-large: 1rem;
   --content-delay: 150ms;
+  /* 移动端侧边栏浮层的统一设置：所有类型的侧边栏共用同一套边距、宽度、动效与遮罩 */
+  --sidebar-overlay-inset-top: max(1rem, env(safe-area-inset-top));
+  --sidebar-overlay-inset-left: max(1rem, env(safe-area-inset-left));
+  --sidebar-overlay-bottom-gap: max(1rem, env(safe-area-inset-bottom));
+  --sidebar-overlay-width: min(85vw, 22rem);
+  --sidebar-overlay-backdrop-color: var(--page-bg);
+  --sidebar-overlay-backdrop-opacity: 0.82;
+  --sidebar-overlay-duration: 220ms;
 }
 :root {
   --primary-text: oklch(0.47 0.12 var(--hue));

@@ -52,6 +52,7 @@ const hasBannerLink = !!siteConfig.banner.credit.url;
 const mainPanelTop = siteConfig.banner.enable
 	? `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`
 	: "5.5rem";
+const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.length > 0;
 ---
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle}
@@ -77,7 +78,7 @@ const mainPanelTop = siteConfig.banner.enable
 <!-- Main content -->
 <div class="absolute w-full z-30 pointer-events-none" style={`top: ${mainPanelTop}`}>
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
-        <div id="main-grid" style={`min-height: calc(100vh - ${mainPanelTop})`} class="transition duration-700 w-full left-0 right-0 grid grid-cols-[17.5rem_auto] grid-rows-[1fr_auto_auto] lg:grid-rows-[1fr_auto]
+        <div id="main-grid" style={`min-height: calc(100vh - ${mainPanelTop})`} class="transition duration-700 w-full left-0 right-0 grid grid-cols-[17.5rem_auto] grid-rows-[1fr_auto]
     mx-auto gap-4 px-0 md:px-4"
         >
             <!-- Banner image credit -->
@@ -110,7 +111,7 @@ const mainPanelTop = siteConfig.banner.enable
         <BackToTop></BackToTop>
     </div>
 </div>
-<button id="mobile-toc-trigger" type="button" popovertarget="sidebar-toc-sticky" aria-label="文章目录"
+<button id="mobile-sidebar-trigger" type="button" popovertarget="sidebar-drawer" aria-label={showTOC ? "文章目录" : "侧边栏"}
     class="fixed z-50 right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] hidden size-12 items-center justify-center rounded-2xl bg-[var(--primary)] text-[var(--card-bg)] shadow-md">
     <Icon name="tabler:align-left-2" class="size-6" />
 </button>
