@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import type { Favicon } from "@/types/config.ts";
 
-export const defaultFavicons: Favicon[] = [
+const icons: Favicon[] = [
 	{
 		src: "/favicon/favicon-light-32.png",
 		theme: "light",
@@ -42,3 +43,11 @@ export const defaultFavicons: Favicon[] = [
 		sizes: "192x192",
 	},
 ];
+
+// 开发时内嵌默认图标，避免预览工具跨站请求图标时被 Astro 拦截。
+export const defaultFavicons = import.meta.env.DEV
+	? icons.map((icon) => ({
+			...icon,
+			src: `data:image/png;base64,${readFileSync(`./public${icon.src}`, "base64")}`,
+		}))
+	: icons;
