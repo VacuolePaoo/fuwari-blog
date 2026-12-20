@@ -246,7 +246,7 @@ export async function runSync({
 			await post({
 				outcome: "error",
 				headline: "尚未选择分类。",
-				details: ["添加一个「友链分类：分类名」标签后会自动继续。"],
+				details: ["添加与 YAML 分类同名的「友链分类：分类名」标签后会自动继续。"],
 			});
 			return { action: "waiting-category" };
 		}
@@ -272,7 +272,7 @@ export async function runSync({
 				outcome: "error",
 				headline: `分类「${targetCategory}」不存在。`,
 				details: [
-					"先在 src/data/friends.yaml 创建分类和图标，初始化标签后重试。",
+					"先在 src/data/friends.yaml 创建分类和图标，并创建同名分类标签后重试。",
 				],
 			});
 			return { action: "error" };

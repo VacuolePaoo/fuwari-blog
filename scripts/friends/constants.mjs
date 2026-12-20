@@ -44,7 +44,7 @@ export const COMMENT_MARKERS = Object.freeze({
 export const CHECKBOX_ITEMS = Object.freeze([
 	"站点可正常访问，内容合规",
 	"同意在友链页面展示以上信息",
-	"站点已添加本站（vacu.top）的友链",
+	"站点已添加本站（www.vacu.top）的友链",
 ]);
 
 export const LIMITS = Object.freeze({

@@ -45,7 +45,14 @@ export function parseIssueForm(body) {
 	}
 	flush();
 
-	const get = (name) => stripComments(sections.get(name) ?? "").trim();
+	const get = (...names) => {
+		for (const name of names) {
+			const value = stripComments(sections.get(name) ?? "").trim();
+			if (!value) continue;
+			return /^_no response_$/i.test(value) ? "" : value;
+		}
+		return "";
+	};
 
 	const declarationSection = get("确认事项");
 	const checked = new Map();
@@ -53,16 +60,29 @@ export function parseIssueForm(body) {
 		const item = line.match(/^\s*[-*]\s*\[([ xX])\]\s*(.+?)\s*$/);
 		if (item) checked.set(item[2].trim(), item[1].toLowerCase() === "x");
 	}
+	const checkboxAliases = {
+		"站点已添加本站（www.vacu.top）的友链": [
+			"站点已添加本站（vacu.top）的友链",
+		],
+	};
 	const declarations = {};
 	for (const label of CHECKBOX_ITEMS) {
-		declarations[label] = checked.get(label) === true;
+		const direct = checked.get(label);
+		if (direct !== undefined) {
+			declarations[label] = direct;
+		} else {
+			const aliases = checkboxAliases[label] ?? [];
+			declarations[label] = aliases.some(
+				(alias) => checked.get(alias) === true,
+			);
+		}
 	}
 
 	return {
 		name: get("站点名称"),
-		url: get("站点主页"),
-		avatarUrl: get("头像地址"),
-		description: get("一句话简介"),
+		url: get("站点URL", "站点主页"),
+		avatarUrl: get("头像直链", "头像地址"),
+		description: get("简介", "一句话简介"),
 		feedUrl: get("RSS / Atom 订阅地址"),
 		backlinkUrl: get("友链页或回链地址"),
 		declarations,
@@ -208,18 +228,18 @@ export function validateApplication(parsed) {
 	}
 	if (hasControlChars(name)) errors.push("站点名称包含不可见控制字符");
 
-	if (!description) errors.push("一句话简介不能为空");
+	if (!description) errors.push("简介不能为空");
 	else if (countChars(description) > LIMITS.DESCRIPTION_MAX) {
-		errors.push(`一句话简介不能超过 ${LIMITS.DESCRIPTION_MAX} 个字`);
+		errors.push(`简介不能超过 ${LIMITS.DESCRIPTION_MAX} 个字`);
 	}
 	if (hasControlChars(description)) {
-		errors.push("一句话简介包含不可见控制字符");
+		errors.push("简介包含不可见控制字符");
 	}
 
 	const site = parsePublicUrl(parsed.url, { stripTrailingSlash: true });
 	if (site.error) {
 		errors.push(
-			parsed.url?.trim() ? `站点主页无效：${site.error}` : "站点主页不能为空",
+			parsed.url?.trim() ? `站点 URL 无效：${site.error}` : "站点 URL 不能为空",
 		);
 	}
 
@@ -227,8 +247,8 @@ export function validateApplication(parsed) {
 	if (avatar.error) {
 		errors.push(
 			parsed.avatarUrl?.trim()
-				? `头像地址无效：${avatar.error}`
-				: "头像地址不能为空",
+				? `头像直链无效：${avatar.error}`
+				: "头像直链不能为空",
 		);
 	} else if (/\.svg$/i.test(new URL(avatar.url).pathname)) {
 		errors.push("头像不支持 SVG，请换成 JPG、PNG、WebP 或 GIF");
