@@ -30,11 +30,14 @@ const twikooConfig = {
 </section>
 
 <script>
+	import { showNavbarNotice } from "../utils/navbar-notice";
+
 	type TwikooInitOptions = {
 		envId: string;
 		el: HTMLElement;
 		path?: string;
 		lang?: string;
+		onCommentSubmitted?: () => void;
 	};
 
 	type TwikooModule = {
@@ -149,6 +152,12 @@ const twikooConfig = {
 					el: host,
 					path,
 					lang: host.dataset.lang || "zh-CN",
+					// 本站自托管版本在 COMMENT_SUBMIT 返回评论 ID 后触发，刷新列表不触发。
+					onCommentSubmitted() {
+						if (token === mountToken && host.isConnected) {
+							void showNavbarNotice({ message: "评论已提交，感谢你的留言！" });
+						}
+					},
 				});
 				host.querySelector("textarea:not([aria-label])")?.setAttribute("aria-label", "评论内容");
 			} catch (error) {
