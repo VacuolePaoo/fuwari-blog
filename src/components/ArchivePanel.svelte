@@ -7,14 +7,7 @@ export let categories: string[] = [];
 export let sortedPosts: Post[] = [];
 export let birthYear: number;
 
-const params = new URLSearchParams(window.location.search);
-tags = params.has("tag") ? params.getAll("tag") : [];
-categories = params.has("category") ? params.getAll("category") : [];
-const uncategorized = params.get("uncategorized");
-
-// 分类 / 标签筛选时在主区域顶部显示的标题
-const filterNames = uncategorized ? ["未分类"] : [...categories, ...tags];
-const filterTitle = filterNames.join("、");
+let filterTitle = "";
 
 interface Post {
 	id: string;
@@ -33,7 +26,8 @@ interface Group {
 	posts: Post[];
 }
 
-let groups: Group[] = [];
+// Render the complete archive into the static HTML before applying URL filters.
+let groups = groupPosts(sortedPosts);
 
 function formatDate(date: Date) {
 	const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -51,7 +45,12 @@ function formatWords(words: number) {
 
 const maxVisibleTags = 3;
 
-onMount(async () => {
+onMount(() => {
+	const params = new URLSearchParams(window.location.search);
+	tags = params.getAll("tag");
+	categories = params.getAll("category");
+	const uncategorized = params.get("uncategorized");
+	filterTitle = uncategorized ? "未分类" : [...categories, ...tags].join("、");
 	let filteredPosts: Post[] = sortedPosts;
 
 	if (tags.length > 0) {
@@ -72,6 +71,10 @@ onMount(async () => {
 		filteredPosts = filteredPosts.filter((post) => !post.data.category);
 	}
 
+	groups = groupPosts(filteredPosts);
+});
+
+function groupPosts(filteredPosts: Post[]): Group[] {
 	const grouped = filteredPosts.reduce(
 		(acc, post) => {
 			const year = post.data.published.getFullYear();
@@ -91,8 +94,8 @@ onMount(async () => {
 
 	groupedPostsArray.sort((a, b) => b.year - a.year);
 
-	groups = groupedPostsArray;
-});
+	return groupedPostsArray;
+}
 </script>
 
 <div class="card-base px-8 py-6">
