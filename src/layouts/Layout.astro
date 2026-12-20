@@ -319,6 +319,24 @@ const bannerOffset =
 	}
 }
 
+/* sticky 受横幅高度限制，通知期间需要在正文深处也能显示。 */
+#navbar-wrapper[data-notifying] {
+	position: fixed;
+	inset: 0 0 auto;
+	max-width: inherit;
+	margin-inline: auto;
+	padding-inline: inherit;
+	transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+	#navbar-wrapper[data-notifying="enter"] {
+		animation: 300ms fade-in-down;
+	}
+	#navbar-wrapper[data-notifying="exit"] {
+		animation: 300ms fade-in-down reverse both;
+	}
+}
+
 /* 关闭平滑切换时，banner 与主内容的位移动画立即生效，但保留 banner 图片的入场淡入缩放 */
 .enable-banner.banner-height-instant #banner-wrapper,
 .enable-banner.banner-height-instant #main-grid,
@@ -344,6 +362,7 @@ import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
 import { setupFooterTransitions } from "../utils/footer";
 import { setupHeadingScroll } from "../utils/heading-scroll";
+import { shouldHideNavbar } from "../utils/navbar-notice";
 import { setupSidebarTransitions } from "../utils/sidebar";
 import {
 	BANNER_HEIGHT,
@@ -392,8 +411,9 @@ function updateNavbarVisibility() {
 		if (!mainGrid || !navbar) return;
 		const y = window.scrollY;
 		const hideBackToTop = y <= window.innerHeight * BANNER_HEIGHT / 100;
-		const hideNavbar = y > 0 && mainGrid.getBoundingClientRect().top <= navbar.offsetHeight;
-		navbar.classList.toggle("navbar-hidden", hideNavbar);
+		if (!navbar.hasAttribute("data-notifying")) {
+			navbar.classList.toggle("navbar-hidden", shouldHideNavbar(navbar));
+		}
 		backToTopBtn?.classList.toggle("hide", hideBackToTop);
 	});
 }

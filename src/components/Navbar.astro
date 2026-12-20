@@ -10,13 +10,13 @@ import NavMenuPanel from "./widget/NavMenuPanel.astro";
 const className = Astro.props.class;
 const { brand, links } = navBarConfig;
 ---
-<nav aria-label="主导航" id="navbar" class:list={["z-50", { "onload-animation": !navBarConfig.glass }]}>
+<nav aria-label="主导航" id="navbar" class:list={["relative z-50", { "onload-animation": !navBarConfig.glass }]}>
     <div class:list={[
         className,
         "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-4",
         { "navbar-glass": navBarConfig.glass },
-    ]}>
-        <a href={url('/')} class="btn-plain scale-animation rounded-lg h-11 font-bold px-3 xl:px-4 active:scale-95">
+    ]} id="navbar-controls">
+        <a id="navbar-logo" href={url('/')} class="btn-plain scale-animation rounded-lg h-11 font-bold px-3 xl:px-4 active:scale-95">
             <div class="flex items-center text-[var(--primary-text)]">
                 {brand.icon && <Icon name={brand.icon} aria-hidden="true" class="size-5.5 shrink-0 mr-1.5" />}
                 {brand.name}
@@ -51,12 +51,89 @@ const { brand, links } = navBarConfig;
         <NavMenuPanel links={links}></NavMenuPanel>
         <DisplaySettings client:only="svelte"></DisplaySettings>
     </div>
+    <div id="navbar-notice" hidden>
+        <div id="navbar-notice-progress"></div>
+        <span id="navbar-notice-text" class="custom-md"></span>
+    </div>
 </nav>
+<span class="sr-only" id="navbar-status" role="status" aria-atomic="true"></span>
+
+<style>
+    #navbar-notice:not([hidden]) {
+        position: absolute;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 0 0 var(--radius-large) var(--radius-large);
+        background: var(--primary);
+        color: var(--codeblock-bg);
+        padding-inline: 1rem;
+        text-align: center;
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+    #navbar-notice-progress {
+        position: absolute;
+        inset: 0;
+        background: var(--title-active);
+        opacity: 0.7;
+        transform-origin: right;
+        transform: scaleX(0);
+    }
+    #navbar-notice[data-rainbow]:not([hidden]) {
+        background-image: var(--color-selection-bar);
+    }
+    #navbar-notice[data-rainbow] #navbar-notice-progress {
+        background: var(--codeblock-bg);
+        opacity: 0.12;
+    }
+    #navbar-notice-text {
+        position: relative;
+        font-weight: inherit;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+    #navbar-notice-text:has(a) {
+        display: block;
+        overflow: visible;
+        text-wrap: balance;
+        font-size: clamp(0.875rem, 3.8vw, 1.125rem);
+        --primary-text: var(--codeblock-bg);
+        --link-underline: currentColor;
+    }
+    #navbar-notice-text :global(a:hover),
+    #navbar-notice-text :global(a:focus-visible) {
+        color: var(--btn-content);
+    }
+</style>
 
 <script>
+import { showNavbarNotice } from "../utils/navbar-notice";
+
 // Swup 每次切换页面都会重新执行脚本，按钮监听只初始化一次。
 if (document.documentElement.dataset.navbarControlsReady !== "true") {
     document.documentElement.dataset.navbarControlsReady = "true";
+
+    let clicks = 0;
+    let lastClick = 0;
+    document.getElementById("navbar-logo")?.addEventListener("click", (event) => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const now = performance.now();
+        clicks = now - lastClick < 800 ? clicks + 1 : 1;
+        lastClick = now;
+        // 第一次仍正常回首页，连击期间避免重复导航。
+        if (clicks > 1) event.preventDefault();
+        if (clicks === 11) {
+            clicks = 0;
+            void showNavbarNotice({ message: "被你发现啦，送你一道彩虹！", rainbow: true });
+        }
+    });
 
     const settingBtn = document.getElementById("display-settings-switch");
     if (settingBtn) {
