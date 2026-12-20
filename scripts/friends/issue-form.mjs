@@ -83,6 +83,7 @@ export function parseIssueForm(body) {
 		url: get("站点URL", "站点主页"),
 		avatarUrl: get("头像直链", "头像地址"),
 		description: get("简介", "一句话简介"),
+		category: get("分类"),
 		feedUrl: get("RSS / Atom 订阅地址"),
 		backlinkUrl: get("友链页或回链地址"),
 		declarations,

@@ -29,6 +29,15 @@ body:
       label: 简介
     validations:
       required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 分类
+      options:
+        - 生活
+        - 技术
+    validations:
+      required: true
   - type: input
     id: feed-url
     attributes:

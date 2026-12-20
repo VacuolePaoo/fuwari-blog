@@ -12,6 +12,7 @@ export const LABEL_APPROVED = "友链：已通过";
 export const LABEL_HIDDEN = "友链：已隐藏";
 export const LABEL_REJECTED = "友链：未通过";
 export const CATEGORY_LABEL_PREFIX = "友链分类：";
+export const APPLICANT_CATEGORIES = Object.freeze(["生活", "技术"]);
 
 export const STATUS_KEYS = Object.freeze({
 	PENDING: "pending",

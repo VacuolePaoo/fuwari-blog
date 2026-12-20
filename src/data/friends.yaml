@@ -18,4 +18,15 @@
 #   visible     设为 false 可临时隐藏这条友链，不删除数据（选填，默认 true）
 # ------------------------------------------------------------------
 
-[]
+- category: 好友
+  icon: tabler:lego
+  links: []
+- category: 精选
+  icon: tabler:sparkle-highlight
+  links: []
+- category: 技术
+  icon: tabler:code
+  links: []
+- category: 生活
+  icon: tabler:coffee
+  links: []

@@ -8,6 +8,7 @@ import {
 	getBeijingDate,
 } from "./comments.mjs";
 import {
+	APPLICANT_CATEGORIES,
 	AVATARS_PUBLIC_DIR,
 	AVATARS_YAML_DIR,
 	COMMENT_MARKERS,
@@ -232,7 +233,7 @@ export async function runSync({
 		}
 	};
 
-	const syncNewApproved = async (targetCategory) => {
+	const syncNewApproved = async (labelCategory) => {
 		await removeLabels(decision.removeStatusLabels);
 		if (decision.categoryCount > 1) {
 			await post({
@@ -242,13 +243,23 @@ export async function runSync({
 			});
 			return { action: "error" };
 		}
+
+		const parsedForm = parseIssueForm(issue.body ?? "");
+		let targetCategory = labelCategory;
 		if (!targetCategory) {
-			await post({
-				outcome: "error",
-				headline: "尚未选择分类。",
-				details: ["添加与 YAML 分类同名的「友链分类：分类名」标签后会自动继续。"],
-			});
-			return { action: "waiting-category" };
+			const formCategory = parsedForm.category?.trim() ?? "";
+			if (APPLICANT_CATEGORIES.includes(formCategory)) {
+				targetCategory = formCategory;
+			} else {
+				await post({
+					outcome: "error",
+					headline: "尚未选择分类。",
+					details: [
+						"在申请单中选择生活或技术，或由站长添加「友链分类：精选」或「友链分类：好友」标签。",
+					],
+				});
+				return { action: "waiting-category" };
+			}
 		}
 
 		let yamlText;
@@ -339,7 +350,7 @@ export async function runSync({
 		}
 
 		if (!existing) {
-			const parsed = parseIssueForm(issue.body ?? "");
+			const parsed = parsedForm;
 			const validation = validateApplication(parsed);
 			if (!validation.valid) {
 				await post({
@@ -431,8 +442,8 @@ export async function runSync({
 			return { action: "added", sha: pushResult.sha };
 		}
 
-		// 已收录且正在显示：站长重新加「已通过」视为更新资料
-		const parsedUpdate = parseIssueForm(issue.body ?? "");
+		// 已收录且正在显示：站长重新加「已通过」或改分类标签视为更新资料
+		const parsedUpdate = parsedForm;
 		const updateValidation = validateApplication(parsedUpdate);
 		if (!updateValidation.valid) {
 			await post({
