@@ -13,8 +13,6 @@ import { getImage } from "astro:assets";
 import {
 	AUTO_MODE,
 	BANNER_HEIGHT,
-	BANNER_HEIGHT_EXTEND,
-	BANNER_HEIGHT_HOME,
 	BANNER_IMAGE_QUALITY,
 	BANNER_IMAGE_SIZES,
 	BANNER_IMAGE_WIDTH,
@@ -23,6 +21,7 @@ import {
 	DEFAULT_THEME,
 	LIGHT_MODE,
 	PAGE_WIDTH,
+	resolveBannerHeights,
 } from "../constants/constants";
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
@@ -72,6 +71,9 @@ if (!banner || typeof banner !== "string" || banner.trim() === "") {
 banner = siteConfig.banner.src;
 
 const enableBanner = siteConfig.banner.enable;
+const { homeHeight: homeBannerHeight, extend: bannerHeightExtend } =
+	resolveBannerHeights(siteConfig.banner.homeHeight);
+const smoothBannerHeightTransition = siteConfig.banner.smoothHeightTransition ?? true;
 
 // Preload the banner image so it starts downloading before the body is parsed.
 // This prevents the entrance animation from running while the image is still loading.
@@ -133,8 +135,8 @@ const markdownHref = markdownUrl
 	: undefined;
 
 const bannerOffsetByPosition = {
-	top: `${BANNER_HEIGHT_EXTEND}vh`,
-	center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
+	top: `${bannerHeightExtend}vh`,
+	center: `${bannerHeightExtend / 2}vh`,
 	bottom: "0",
 };
 const bannerOffset =
@@ -210,7 +212,7 @@ const bannerOffset =
 		))}
 
 		<!-- Set the theme before the page is rendered to avoid a flash -->
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
+		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, bannerHeightExtend, PAGE_WIDTH, configHue}}>
 			// Load the theme from local storage
 			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
 			switch (theme) {
@@ -233,7 +235,7 @@ const bannerOffset =
 			document.documentElement.style.setProperty('--hue', hue);
 
 			// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
-			let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
+			let offset = Math.floor(window.innerHeight * (bannerHeightExtend / 100));
 			offset = offset - offset % 4;
 			document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
 		</script>
@@ -262,7 +264,9 @@ const bannerOffset =
 		)}
 
 	</head>
-	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
+	<body class=" min-h-screen transition "
+		  class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner, "banner-height-instant": enableBanner && !smoothBannerHeightTransition}]}
+		  data-banner-height-extend={bannerHeightExtend}
 		  data-overlayscrollbars-initialize
 	>
 		<ConfigCarrier></ConfigCarrier>
@@ -277,7 +281,7 @@ const bannerOffset =
 
 <style is:global define:vars={{
 	bannerOffset,
-	'banner-height-home': `${BANNER_HEIGHT_HOME}vh`,
+	'banner-height-home': `${homeBannerHeight}vh`,
 	'banner-height': `${BANNER_HEIGHT}vh`,
 }}>
 @reference "../styles/global.css";
@@ -314,6 +318,18 @@ const bannerOffset =
 		top: calc(1rem - var(--banner-height-extend));
 	}
 }
+
+/* 关闭平滑切换时，banner 与主内容的位移动画立即生效，但保留 banner 图片的入场淡入缩放 */
+.enable-banner.banner-height-instant #banner-wrapper,
+.enable-banner.banner-height-instant #main-grid,
+.enable-banner.banner-height-instant #top-row,
+.enable-banner.banner-height-instant #sidebar-sticky {
+	transition-duration: 0s;
+}
+.enable-banner.banner-height-instant #banner {
+	transition-property: opacity, scale;
+	transition-duration: 700ms;
+}
 </style>
 
 <script>
@@ -331,7 +347,6 @@ import { setupHeadingScroll } from "../utils/heading-scroll";
 import { setupSidebarTransitions } from "../utils/sidebar";
 import {
 	BANNER_HEIGHT,
-	BANNER_HEIGHT_EXTEND,
 } from "../constants/constants";
 
 /* TODO This is a temporary solution for style flicker issue when the transition is activated */
@@ -637,11 +652,17 @@ mainGrid?.addEventListener('transitionend', event => {
 })
 updateNavbarVisibility()
 
-window.onresize = () => {
+function updateBannerHeightExtend() {
+	const extend = Number.parseFloat(document.body?.dataset.bannerHeightExtend ?? "");
+	if (!Number.isFinite(extend)) return;
 	// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
-	let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
+	let offset = Math.floor(window.innerHeight * (extend / 100));
 	offset = offset - offset % 4;
 	document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
+}
+
+window.onresize = () => {
+	updateBannerHeightExtend();
 	updateNavbarVisibility()
 }
 

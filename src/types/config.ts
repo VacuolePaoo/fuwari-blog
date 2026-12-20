@@ -14,6 +14,10 @@ export type SiteConfig = {
 		enable: boolean;
 		src: string;
 		position?: "top" | "center" | "bottom";
+		/** 首页 banner 高度（vh，桌面端生效），其他页面固定为 35vh */
+		homeHeight?: number;
+		/** 首页与其他页面切换时 banner 高度是否平滑过渡 */
+		smoothHeightTransition?: boolean;
 		credit: {
 			enable: boolean;
 			text: string;

@@ -9,12 +9,12 @@ import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import { siteConfig } from "../config";
 import {
 	BANNER_HEIGHT,
-	BANNER_HEIGHT_EXTEND,
 	BANNER_IMAGE_QUALITY,
 	BANNER_IMAGE_SIZES,
 	BANNER_IMAGE_WIDTH,
 	BANNER_IMAGE_WIDTHS,
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
+	resolveBannerHeights,
 } from "../constants/constants";
 import Layout from "./Layout.astro";
 
@@ -49,6 +49,7 @@ const hasBannerCredit =
 	siteConfig.banner.enable && siteConfig.banner.credit.enable;
 const hasBannerLink = !!siteConfig.banner.credit.url;
 
+const { extend: bannerHeightExtend } = resolveBannerHeights(siteConfig.banner.homeHeight);
 const mainPanelTop = siteConfig.banner.enable
 	? `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`
 	: "5.5rem";
@@ -67,7 +68,7 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 </div>
 
 <!-- Banner -->
-{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`} style={`top: -${BANNER_HEIGHT_EXTEND}vh`}>
+{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`} style={`top: ${-bannerHeightExtend}vh`}>
     <ImageWrapper id="banner" alt="" class:list={["object-cover h-full transition duration-700 opacity-0 scale-105"]}
                   src={siteConfig.banner.src} position={siteConfig.banner.position}
                   width={BANNER_IMAGE_WIDTH} widths={BANNER_IMAGE_WIDTHS} sizes={BANNER_IMAGE_SIZES} picture avifQuality={BANNER_IMAGE_QUALITY} priority

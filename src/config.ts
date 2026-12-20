@@ -20,6 +20,8 @@ export const siteConfig: SiteConfig = {
 		enable: true,
 		src: "assets/images/banner.webp", // Relative to the /src directory. Relative to the /public directory if it starts with '/'
 		position: "center", // Equivalent to object-position, only supports 'top', 'center', 'bottom'. 'center' by default
+		homeHeight: 65, // 首页 banner 高度（vh，桌面端生效），其他页面固定为 35vh，不可配置
+		smoothHeightTransition: false, // 首页与其他页面切换时是否平滑过渡 banner 高度；false 为直接切换
 		credit: {
 			enable: false, // Display the credit text of the banner image
 			text: "", // Credit text to be displayed

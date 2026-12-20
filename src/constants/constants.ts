@@ -6,9 +6,21 @@ export const LIGHT_MODE = "light",
 export const DEFAULT_THEME = AUTO_MODE;
 
 // Banner height unit: vh
+// 其他页面的 banner 高度固定为 35vh，不对外暴露配置；首页高度由 siteConfig.banner.homeHeight 单独设置
 export const BANNER_HEIGHT = 35;
 export const BANNER_HEIGHT_EXTEND = 30;
 export const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
+
+export function resolveBannerHeights(homeHeight?: number) {
+	const configuredHeight = homeHeight ?? BANNER_HEIGHT_HOME;
+	const resolvedHomeHeight = Number.isFinite(configuredHeight)
+		? Math.max(BANNER_HEIGHT, configuredHeight)
+		: BANNER_HEIGHT_HOME;
+	return {
+		homeHeight: resolvedHomeHeight,
+		extend: resolvedHomeHeight - BANNER_HEIGHT,
+	};
+}
 
 // The height the main panel overlaps the banner, unit: rem
 export const MAIN_PANEL_OVERLAPS_BANNER_HEIGHT = 3.5;
