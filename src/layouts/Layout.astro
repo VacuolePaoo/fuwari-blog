@@ -560,15 +560,9 @@ function init() {
 	settleEntranceAnimations();
 	showBanner();
 	initFormulaScrollbars();
-	// 滚动条默认隐藏，首次需要显示时再让插件测量布局。
-	const controller = new AbortController();
-	const showScrollbar = () => {
-		controller.abort();
-		void initCustomScrollbarAfterAnimations();
-	};
-	for (const event of ["pointermove", "scroll", "keydown"]) {
-		window.addEventListener(event, showScrollbar, { passive: true, signal: controller.signal });
-	}
+	// 入场动画结束后立即初始化滚动条。OverlayScrollbars 初始化时会重新挂载 body 子节点，
+	// 如果拖到首次 pointermove 才执行，会打断第一次 hover 过渡（例如友链卡片闪两次）。
+	void initCustomScrollbarAfterAnimations();
 }
 
 /* Load settings when entering the site */
