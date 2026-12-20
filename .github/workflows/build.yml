@@ -40,6 +40,9 @@ jobs:
       - name: Run Astro Check
         run: pnpm astro check
 
+      - name: Run CDN asset release tests
+        run: pnpm run test:cdn-assets
+
   build:
     strategy:
       matrix:
