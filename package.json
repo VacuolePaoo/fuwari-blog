@@ -40,6 +40,7 @@
     "astro-icon": "^1.1.5",
     "astro-takumi": "^2.0.4",
     "hastscript": "^9.0.1",
+    "img-auto-parallax": "^0.3.3",
     "katex": "^0.16.27",
     "markdown-it": "^14.1.0",
     "mdast-util-to-string": "^4.0.0",
@@ -78,6 +79,7 @@
     "@types/sanitize-html": "^2.16.0",
     "entities": "^9.0.0",
     "fontkit": "^3.1.1",
+    "onnxruntime-web": "1.31.1",
     "react": "^19.3.1",
     "subset-font": "^2.10.0",
     "yaml": "^2.9.1"

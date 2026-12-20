@@ -22,6 +22,7 @@ import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-di
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import { visit } from "unist-util-visit";
+import { bannerDepthIntegration } from "./scripts/banner-depth.mjs";
 import { fontSubsetIntegration } from "./scripts/subset-fonts.mjs";
 import { OG_FONT_FAMILIES } from "./src/components/takumi/theme.ts";
 import { expressiveCodeConfig, siteConfig } from "./src/config.ts";
@@ -111,6 +112,8 @@ export default defineConfig({
 	// 保持 v6 的 HTML 空白行为
 	compressHTML: true,
 	integrations: [
+		// 开发启动和构建时按本地 Banner 内容复用深度图。
+		bannerDepthIntegration(siteConfig.banner),
 		fontSubsetIntegration(),
 		swup({
 			theme: false,

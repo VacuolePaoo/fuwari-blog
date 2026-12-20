@@ -5,6 +5,7 @@ import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
+import bannerDepth from "virtual:banner-depth";
 import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import { siteConfig } from "../config";
 import {
@@ -68,13 +69,50 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 </div>
 
 <!-- Banner -->
-{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`} style={`top: ${-bannerHeightExtend}vh`}>
+{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`} style={`top: ${-bannerHeightExtend}vh`}
+    data-depth={bannerDepth}>
     <ImageWrapper id="banner" alt="" class:list={["object-cover h-full transition duration-700 opacity-0 scale-105"]}
                   src={siteConfig.banner.src} position={siteConfig.banner.position}
                   width={BANNER_IMAGE_WIDTH} widths={BANNER_IMAGE_WIDTHS} sizes={BANNER_IMAGE_SIZES} picture avifQuality={BANNER_IMAGE_QUALITY} priority
     >
     </ImageWrapper>
 </div>}
+
+<script>
+	const depth = document.getElementById("banner-wrapper")?.dataset.depth;
+	const image = document.querySelector<HTMLImageElement>("#banner img");
+	if (depth && image && window.isSecureContext) {
+		const motion = matchMedia("(prefers-reduced-motion: reduce)");
+		const layer = document.createElement("img-auto-parallax");
+		layer.className = "absolute inset-0 w-full h-full object-cover";
+		layer.style.objectPosition = image.style.objectPosition;
+		layer.setAttribute("aria-hidden", "true");
+		layer.setAttribute("alt", "");
+		layer.setAttribute("src-depth", depth);
+		layer.setAttribute("trigger-hover-target", "document");
+
+		async function update() {
+			if (motion.matches) {
+				layer.remove();
+				return;
+			}
+			if (!image?.naturalWidth) return;
+			try {
+				await import("img-auto-parallax/define");
+				if (motion.matches || !image.isConnected) return;
+				layer.setAttribute("src", image.currentSrc);
+				// Keep the dark-mode overlay above the effect and the picture as fallback.
+				if (!layer.isConnected) image.closest("#banner")?.prepend(layer);
+			} catch (error) {
+				console.warn("Banner parallax unavailable", error);
+			}
+		}
+
+		image.addEventListener("load", update);
+		motion.addEventListener("change", update);
+		if (image.complete) update();
+	}
+</script>
 
 <!-- Main content -->
 <div class="absolute w-full z-30 pointer-events-none" style={`top: ${mainPanelTop}`}>
