@@ -27,6 +27,7 @@ const footerLinks = [
                     target="_blank"
                     rel="noopener"
                     href={item.href}
+                    data-copy-resource={item.label}
                 >
                     <Icon name={item.icon} class={item.iconClass} aria-hidden="true" />
                     {item.label}
@@ -35,3 +36,26 @@ const footerLinks = [
         </nav>
     </div>
 </footer>
+
+<script>
+    import { showNavbarNotice } from "../utils/navbar-notice";
+
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-copy-resource]")) {
+        link.addEventListener("click", async (event) => {
+            event.preventDefault();
+            const label = link.dataset.copyResource;
+            const linkUrl = link.href;
+            const hint = label === "RSS" || label === "Atom"
+                ? "可用阅读器订阅"
+                : label === "站点地图" ? "可提交给搜索引擎或提供给 AI" : "可提供给 AI";
+            let message: string;
+            try {
+                await navigator.clipboard.writeText(linkUrl);
+                message = `${label} 地址已复制，${hint}`;
+            } catch {
+                message = `${label} 地址复制失败，请手动复制`;
+            }
+            void showNavbarNotice({ message, duration: 5000, linkTitle: "访问原链接", linkUrl });
+        });
+    }
+</script>
