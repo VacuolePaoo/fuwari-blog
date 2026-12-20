@@ -221,15 +221,28 @@ export async function runSync({
 	const issueUrl = `https://github.com/${client.repo}/issues/${issueNumber}`;
 	const yamlAbs = path.join(rootDir, FRIENDS_YAML_PATH);
 	const readYaml = () => fs.readFileSync(yamlAbs, "utf8");
-	const post = (payload) =>
-		client.upsertComment(
-			issueNumber,
-			COMMENT_MARKERS.SYNC,
-			buildSyncComment({ ...payload, processedAt }),
-		);
+	const post = async (payload) => {
+		try {
+			await client.upsertComment(
+				issueNumber,
+				COMMENT_MARKERS.SYNC,
+				buildSyncComment({ ...payload, processedAt }),
+			);
+		} catch (error) {
+			console.error(`更新 Issue 评论失败：${formatError(error)}`);
+		}
+	};
 	const removeLabels = async (names) => {
 		for (const name of names ?? []) {
 			await client.removeLabel(issueNumber, name);
+		}
+	};
+	const closeIssueIfOpen = async () => {
+		if (issue.state === "closed") return;
+		try {
+			await client.closeIssue(issueNumber);
+		} catch (error) {
+			console.error(`关闭 Issue 失败：${formatError(error)}`);
 		}
 	};
 
@@ -299,7 +312,7 @@ export async function runSync({
 					outcome: "info",
 					headline: `友链「${preview.entry.name}」已经是显示状态，无需变更。`,
 				});
-				if (issue.state !== "closed") await client.closeIssue(issueNumber);
+				await closeIssueIfOpen();
 				return { action: "unchanged" };
 			}
 			let pushResult;
@@ -345,7 +358,7 @@ export async function runSync({
 				details: [`当前分类：「${targetCategory}」`],
 				commitUrl: commitUrlFor(client.repo, pushResult.sha),
 			});
-			if (issue.state !== "closed") await client.closeIssue(issueNumber);
+			await closeIssueIfOpen();
 			return { action: result.action, sha: pushResult.sha };
 		}
 
@@ -438,7 +451,7 @@ export async function runSync({
 				],
 				commitUrl: commitUrlFor(client.repo, pushResult.sha),
 			});
-			if (issue.state !== "closed") await client.closeIssue(issueNumber);
+			await closeIssueIfOpen();
 			return { action: "added", sha: pushResult.sha };
 		}
 
@@ -541,7 +554,7 @@ export async function runSync({
 				outcome: "info",
 				headline: `友链「${updatedFriend.name}」资料没有变化。`,
 			});
-			if (issue.state !== "closed") await client.closeIssue(issueNumber);
+			await closeIssueIfOpen();
 			return { action: "unchanged" };
 		}
 		await post({
@@ -550,7 +563,7 @@ export async function runSync({
 			details: [`当前分类：「${targetCategory}」`],
 			commitUrl: commitUrlFor(client.repo, updatePush.sha),
 		});
-		if (issue.state !== "closed") await client.closeIssue(issueNumber);
+		await closeIssueIfOpen();
 		return {
 			action: updatePush.result.action,
 			sha: updatePush.sha,
@@ -703,7 +716,7 @@ export async function runSync({
 			outcome: "success",
 			headline: "该友链申请未通过，不写入友链名单。",
 		});
-		if (issue.state !== "closed") await client.closeIssue(issueNumber);
+		await closeIssueIfOpen();
 		return { action: "rejected" };
 	};
 

@@ -8,6 +8,37 @@ export class GitHubApiError extends Error {
 	}
 }
 
+const MAX_ATTEMPTS = 4;
+const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+const RETRYABLE_CODES = new Set([
+	"EPIPE",
+	"ECONNRESET",
+	"ETIMEDOUT",
+	"EAI_AGAIN",
+	"ENOTFOUND",
+	"UND_ERR_SOCKET",
+	"UND_ERR_CONNECT_TIMEOUT",
+]);
+
+function sleep(ms) {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryableError(error) {
+	if (error instanceof GitHubApiError) {
+		return RETRYABLE_STATUSES.has(error.status);
+	}
+	const code = error?.cause?.code ?? error?.code ?? "";
+	return (
+		RETRYABLE_CODES.has(code) ||
+		/fetch failed/i.test(String(error?.message ?? ""))
+	);
+}
+
+function retryDelay(attempt) {
+	return 500 * 2 ** (attempt - 1);
+}
+
 export class GitHubClient {
 	constructor({ token, repo }) {
 		this.token = token;
@@ -24,26 +55,37 @@ export class GitHubClient {
 		};
 		if (this.token) headers.authorization = `Bearer ${this.token}`;
 		if (body !== undefined) headers["content-type"] = "application/json";
+		const maxAttempts = method === "POST" ? 1 : MAX_ATTEMPTS;
 
-		const response = await fetch(url, {
-			method,
-			headers,
-			body: body === undefined ? undefined : JSON.stringify(body),
-		});
+		for (let attempt = 1; ; attempt++) {
+			try {
+				const response = await fetch(url, {
+					method,
+					headers,
+					body: body === undefined ? undefined : JSON.stringify(body),
+				});
 
-		if (allowStatuses.includes(response.status)) {
-			await response.body?.cancel();
-			return { status: response.status, data: null };
+				if (allowStatuses.includes(response.status)) {
+					await response.body?.cancel();
+					return { status: response.status, data: null };
+				}
+				if (!response.ok) {
+					const text = await response.text();
+					throw new GitHubApiError(
+						`GitHub API ${method} ${path} 失败（${response.status}）：${text.slice(0, 300)}`,
+						response.status,
+					);
+				}
+				if (response.status === 204) return { status: 204, data: null };
+				return { status: response.status, data: await response.json() };
+			} catch (error) {
+				if (attempt < maxAttempts && isRetryableError(error)) {
+					await sleep(retryDelay(attempt));
+					continue;
+				}
+				throw error;
+			}
 		}
-		if (!response.ok) {
-			const text = await response.text();
-			throw new GitHubApiError(
-				`GitHub API ${method} ${path} 失败（${response.status}）：${text.slice(0, 300)}`,
-				response.status,
-			);
-		}
-		if (response.status === 204) return { status: 204, data: null };
-		return { status: response.status, data: await response.json() };
 	}
 
 	async getIssue(number) {
@@ -72,25 +114,40 @@ export class GitHubClient {
 	}
 
 	async upsertComment(number, marker, body) {
-		const comments = await this.getIssueComments(number);
-		const existing = comments.find(
-			(comment) =>
-				typeof comment.body === "string" &&
-				comment.body.trimStart().startsWith(marker) &&
-				comment.user?.login?.endsWith("[bot]"),
-		);
-		if (existing) {
-			const { data } = await this.request(
-				"PATCH",
-				`/issues/comments/${existing.id}`,
-				{ body: { body } },
-			);
-			return data;
+		let lastError;
+		for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+			try {
+				const comments = await this.getIssueComments(number);
+				const existing = comments.find(
+					(comment) =>
+						typeof comment.body === "string" &&
+						comment.body.trimStart().startsWith(marker) &&
+						comment.user?.login?.endsWith("[bot]"),
+				);
+				if (existing) {
+					const { data } = await this.request(
+						"PATCH",
+						`/issues/comments/${existing.id}`,
+						{ body: { body } },
+					);
+					return data;
+				}
+				const { data } = await this.request(
+					"POST",
+					`/issues/${number}/comments`,
+					{ body: { body } },
+				);
+				return data;
+			} catch (error) {
+				lastError = error;
+				if (attempt < MAX_ATTEMPTS && isRetryableError(error)) {
+					await sleep(retryDelay(attempt));
+					continue;
+				}
+				throw error;
+			}
 		}
-		const { data } = await this.request("POST", `/issues/${number}/comments`, {
-			body: { body },
-		});
-		return data;
+		throw lastError;
 	}
 
 	async addLabels(number, labels) {
