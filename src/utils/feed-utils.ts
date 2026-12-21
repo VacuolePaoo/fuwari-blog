@@ -1,5 +1,6 @@
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
+import { parseImageUrl } from "./image-url";
 
 const parser = new MarkdownIt();
 
@@ -15,6 +16,12 @@ export function renderFeedContent(body: string | undefined): string {
 	const content = typeof body === "string" ? body : String(body || "");
 	return sanitizeHtml(parser.render(stripInvalidXmlChars(content)), {
 		allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
+		transformTags: {
+			img(tagName, attribs) {
+				if (attribs.src) attribs.src = parseImageUrl(attribs.src).src;
+				return { tagName, attribs };
+			},
+		},
 	});
 }
 

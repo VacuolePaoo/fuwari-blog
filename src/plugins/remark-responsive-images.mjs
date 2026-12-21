@@ -5,10 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { visit } from "unist-util-visit";
+import { writeDepthMap } from "../../scripts/image-depth.mjs";
+import { parseImageUrl } from "../utils/image-url.ts";
 
-const OUTPUT_DIR = fileURLToPath(
-	new URL("../../public/post-images/", import.meta.url),
-);
+const OUTPUT_URL = new URL("../../public/post-images/", import.meta.url);
+const OUTPUT_DIR = fileURLToPath(OUTPUT_URL);
 const URL_PREFIX = "/post-images";
 
 // sharp 无法保留 gif 动图，svg 本身是矢量无需转码
@@ -17,6 +18,20 @@ const SKIP_FORMATS = new Set(["svg", "gif"]);
 const PIPELINE_VERSION = "v2";
 
 const inflight = new Map();
+
+async function downloadImage(src) {
+	const response = await fetch(src, { signal: AbortSignal.timeout(15000) });
+	if (!response.ok || !response.body)
+		throw new Error(`HTTP ${response.status}`);
+	const chunks = [];
+	let bytes = 0;
+	for await (const chunk of response.body) {
+		bytes += chunk.length;
+		if (bytes > 32 * 1024 * 1024) throw new Error("Image exceeds 32 MiB");
+		chunks.push(chunk);
+	}
+	return Buffer.concat(chunks);
+}
 
 function escapeHtml(value) {
 	return String(value)
@@ -33,7 +48,9 @@ async function ensureVariant(buffer, format, width, quality, outFile) {
 
 	const task = (async () => {
 		await fsp.mkdir(path.dirname(outFile), { recursive: true });
-		let pipeline = sharp(buffer).rotate().resize({ width, withoutEnlargement: true });
+		let pipeline = sharp(buffer)
+			.rotate()
+			.resize({ width, withoutEnlargement: true });
 		pipeline =
 			format === "avif"
 				? pipeline.avif({ quality })
@@ -66,27 +83,75 @@ export default function remarkResponsiveImages(options = {}) {
 			file.path instanceof URL ? fileURLToPath(file.path) : String(file.path);
 
 		const images = [];
+		const definitions = new Map();
+		visit(tree, "definition", (node) => {
+			if (!definitions.has(node.identifier))
+				definitions.set(node.identifier, node);
+		});
+		visit(tree, "imageReference", (node, index, parent) => {
+			const def = definitions.get(node.identifier);
+			if (def && parseImageUrl(def.url).src !== def.url) {
+				parent.children[index] = {
+					type: "image",
+					alt: node.alt,
+					title: def.title,
+					url: def.url,
+				};
+			}
+		});
 		visit(tree, "image", (node, index, parent) => {
 			if (!parent || typeof index !== "number") return;
-			const src = node.url;
-			if (!src || typeof src !== "string") return;
-			// 外链、data URI、绝对路径（public 目录）保持原样
-			if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(src)) return;
+			if (!node.url) return;
+			// Strip the authoring flag before any fetch, including static fallbacks.
+			const { src, parallax: marked } = parseImageUrl(node.url);
+			const parallax = marked && options.parallax !== false;
+			node.url = src;
+			if (/^(?:https?:)?\/\//i.test(src)) {
+				if (parallax) {
+					const remote = src.startsWith("//") ? `https:${src}` : src;
+					images.push({
+						node,
+						index,
+						parent,
+						sourceFile: "remote",
+						remote,
+						parallax,
+					});
+				}
+				return;
+			}
+			if (
+				/^[a-z][a-z0-9+.-]*:/i.test(src) ||
+				(!parallax && src.startsWith("/"))
+			)
+				return;
 
 			const cleanSrc = src.split(/[?#]/)[0];
 			let decodedSrc = cleanSrc;
 			try {
 				decodedSrc = decodeURIComponent(cleanSrc);
 			} catch {}
-			const sourceFile = path.resolve(path.dirname(filePath), decodedSrc);
-			if (!fs.existsSync(sourceFile) || !fs.statSync(sourceFile).isFile()) return;
+			const sourceFile = src.startsWith("/")
+				? path.resolve(OUTPUT_DIR, "..", `.${decodedSrc}`)
+				: path.resolve(path.dirname(filePath), decodedSrc);
+			if (!fs.existsSync(sourceFile) || !fs.statSync(sourceFile).isFile())
+				return;
 
-			images.push({ node, index, parent, sourceFile });
+			images.push({ node, index, parent, sourceFile, parallax });
 		});
 
-		for (const { node, index, parent, sourceFile } of images) {
+		for (const {
+			node,
+			index,
+			parent,
+			sourceFile,
+			remote,
+			parallax,
+		} of images) {
 			try {
-				const buffer = await fsp.readFile(sourceFile);
+				const buffer = remote
+					? await downloadImage(remote)
+					: await fsp.readFile(sourceFile);
 				const meta = await sharp(buffer).metadata();
 				// 多帧动图（如动态 WebP）会被压成静态首帧，保持原样交给浏览器
 				if (
@@ -146,7 +211,9 @@ export default function remarkResponsiveImages(options = {}) {
 
 				const srcsetFor = (format) =>
 					targetWidths
-						.map((width) => `${variantUrls.get(`${format}:${width}`)} ${width}w`)
+						.map(
+							(width) => `${variantUrls.get(`${format}:${width}`)} ${width}w`,
+						)
 						.join(", ");
 				const fallbackSrc = variantUrls.get(
 					`webp:${targetWidths[targetWidths.length - 1]}`,
@@ -158,13 +225,28 @@ export default function remarkResponsiveImages(options = {}) {
 				const sizesAttr = escapeHtml(sizes);
 
 				const html =
-					`<picture>` +
+					"<picture>" +
 					`<source type="image/avif" srcset="${srcsetFor("avif")}" sizes="${sizesAttr}">` +
 					`<img src="${fallbackSrc}" srcset="${srcsetFor("webp")}" sizes="${sizesAttr}" width="${displayWidth}" height="${displayHeight}" alt="${alt}"${titleAttr} loading="lazy" decoding="async">` +
-					`</picture>`;
+					"</picture>";
 
-				parent.children[index] = { type: "html", value: html };
+				let value = html;
+				if (parallax) {
+					try {
+						const depth = await writeDepthMap(buffer, OUTPUT_URL);
+						value = `<post-parallax data-depth="${URL_PREFIX}/${depth}">${html}</post-parallax>`;
+					} catch (error) {
+						console.warn("[post-parallax] 使用静态图片", error.message);
+					}
+				}
+				parent.children[index] = { type: "html", value };
 			} catch (error) {
+				if (remote) {
+					console.warn(
+						`[post-parallax] 远程图片处理失败，保留原图 (${error.message})`,
+					);
+					continue;
+				}
 				console.error(
 					`[remark-responsive-images] 处理图片失败: ${sourceFile}`,
 					error,
