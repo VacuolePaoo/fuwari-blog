@@ -1,5 +1,22 @@
 import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
 
+export type ParallaxOptions = {
+	enable: boolean;
+	strength: number;
+	focusDepth: number;
+	smoothing: number;
+	trigger: "auto" | "hover" | "scroll" | "gyro";
+	hoverTarget: "self" | "document";
+	idle: "none" | "sway";
+	zoom: "auto" | "fixed" | "none";
+};
+
+export type ParallaxConfig = {
+	enable: boolean;
+	banner: ParallaxOptions;
+	article: ParallaxOptions;
+};
+
 export type SiteConfig = {
 	title: string;
 	subtitle: string;

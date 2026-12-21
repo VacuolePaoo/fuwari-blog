@@ -3,6 +3,7 @@ import type {
 	FriendsConfig,
 	LicenseConfig,
 	NavBarConfig,
+	ParallaxConfig,
 	ProfileConfig,
 	SiteConfig,
 } from "./types/config";
@@ -40,6 +41,30 @@ export const siteConfig: SiteConfig = {
 		//   sizes: '32x32',              // (Optional) Size of the favicon, set only if you have favicons of different sizes
 		// }
 	],
+};
+
+export const parallaxConfig: ParallaxConfig = {
+	enable: true, // 全站景深视差总开关。true 按下方设置启用，false 全部关闭并跳过深度图生成
+	banner: {
+		enable: true, // 横幅视差。true 开启，false 只显示静态横幅
+		strength: 0.03, // 最大位移占图片高度的比例。0～0.3，0.03 表示 3%
+		focusDepth: 0.5, // 保持不动的景深位置。0～1，0 为最远背景，1 为最近前景
+		smoothing: 150, // 跟随平滑时间。0～5000 毫秒，0 立即跟随，越大越缓慢
+		trigger: "auto", // 触发方式。"auto" 自动适配设备，"hover" 鼠标移动，"scroll" 页面滚动，"gyro" 设备倾斜
+		hoverTarget: "document", // 鼠标响应范围。"document" 整个页面，"self" 仅横幅区域
+		idle: "none", // 无操作时的动画。"none" 保持静止，"sway" 自动轻摆
+		zoom: "auto", // 边缘补偿。"auto" 随位移缩放，"fixed" 始终放大裁切，"none" 不缩放，边缘可能拉伸
+	},
+	article: {
+		enable: true, // 正文图片视差。true 仅开启带 ?parallax 的图片，false 全部关闭
+		strength: 0.02, // 最大位移占图片高度的比例。0～0.3，0.02 表示 2%
+		focusDepth: 0.5, // 保持不动的景深位置。0～1，0 为最远背景，1 为最近前景
+		smoothing: 200, // 跟随平滑时间。0～5000 毫秒，0 立即跟随，越大越缓慢
+		trigger: "auto", // 触发方式。"auto" 自动适配设备，"hover" 鼠标移动，"scroll" 页面滚动，"gyro" 设备倾斜
+		hoverTarget: "self", // 鼠标响应范围。"self" 仅图片区域，"document" 整个页面
+		idle: "none", // 无操作时的动画。"none" 保持静止，"sway" 自动轻摆
+		zoom: "auto", // 边缘补偿。"auto" 随位移缩放，"fixed" 始终放大裁切，"none" 不缩放，边缘可能拉伸
+	},
 };
 
 export const navBarConfig: NavBarConfig = {

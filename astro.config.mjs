@@ -25,7 +25,7 @@ import { visit } from "unist-util-visit";
 import { bannerDepthIntegration } from "./scripts/banner-depth.mjs";
 import { fontSubsetIntegration } from "./scripts/subset-fonts.mjs";
 import { OG_FONT_FAMILIES } from "./src/components/takumi/theme.ts";
-import { expressiveCodeConfig, siteConfig } from "./src/config.ts";
+import { expressiveCodeConfig, parallaxConfig, siteConfig } from "./src/config.ts";
 import {
 	CONTENT_IMAGE_AVIF_QUALITY,
 	CONTENT_IMAGE_SIZES,
@@ -113,7 +113,10 @@ export default defineConfig({
 	compressHTML: true,
 	integrations: [
 		// 开发启动和构建时按本地 Banner 内容复用深度图。
-		bannerDepthIntegration(siteConfig.banner),
+		bannerDepthIntegration({
+			src: siteConfig.banner.src,
+			enable: siteConfig.banner.enable && parallaxConfig.enable && parallaxConfig.banner.enable,
+		}),
 		fontSubsetIntegration(),
 		swup({
 			theme: false,
@@ -208,9 +211,11 @@ export default defineConfig({
 				remarkMathOptIn,
 				remarkReadingTime,
 				remarkExcerpt,
+				// 正文图片默认静态，?parallax 仅在构建时用作景深标记。
 				[
 					remarkResponsiveImages,
 					{
+						parallax: parallaxConfig.enable && parallaxConfig.article.enable,
 						widths: CONTENT_IMAGE_WIDTHS,
 						sizes: CONTENT_IMAGE_SIZES,
 						avifQuality: CONTENT_IMAGE_AVIF_QUALITY,
