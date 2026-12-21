@@ -78,16 +78,18 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 </div>}
 
 <script>
+	import "../utils/post-parallax";
+	import { parallaxConfig } from "../config";
+	import { createParallaxLayer, waitForParallaxIdle } from "../utils/parallax";
+
+	const options = parallaxConfig.banner;
 	const image = document.querySelector<HTMLImageElement>("#banner img");
-	if (image && window.isSecureContext) {
+	if (parallaxConfig.enable && options.enable && image && window.isSecureContext) {
 		const motion = matchMedia("(prefers-reduced-motion: reduce)");
-		const layer = document.createElement("img-auto-parallax");
+		const layer = createParallaxLayer(options);
 		layer.className = "absolute inset-0 w-full h-full object-cover";
 		layer.style.objectPosition = image.style.objectPosition;
 		layer.style.transition = "opacity 350ms ease";
-		layer.setAttribute("aria-hidden", "true");
-		layer.setAttribute("alt", "");
-		layer.setAttribute("trigger-hover-target", "document");
 
 		let currentDepth: string | undefined;
 		let session: AbortController | undefined;
@@ -123,6 +125,8 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 			async function update() {
 				if (!image?.naturalWidth || signal.aborted) return;
 				try {
+					await waitForParallaxIdle();
+					if (signal.aborted || !image.isConnected) return;
 					const { defineImgAutoParallax } = await import("img-auto-parallax");
 					if (signal.aborted || !image.isConnected) return;
 					defineImgAutoParallax();
@@ -143,26 +147,28 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 				if (image?.complete) void update();
 			}
 
-			if (event || window.scrollY) {
+			const touchAuto = options.trigger === "auto" && matchMedia("(hover: none) and (pointer: coarse)").matches;
+			const orientation = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+				requestPermission?: () => Promise<PermissionState>;
+			};
+			if ((touchAuto || options.trigger === "gyro") && orientation?.requestPermission) {
+				// iOS requires a user gesture even if the first tap precedes the idle import.
+				image?.addEventListener("click", () => {
+					void orientation.requestPermission?.().catch(error => console.warn("Banner gyro unavailable", error));
+				}, { once: true, signal });
+			}
+			if (event || window.scrollY || options.idle === "sway" || options.trigger === "gyro") {
 				activate();
 				return;
 			}
-			const options = { passive: true, signal: intent.signal };
+			const listenerOptions = { passive: true, signal: intent.signal };
 			for (const event of ["pointermove", "pointerdown", "touchstart", "scroll"]) {
-				window.addEventListener(event, activate, options);
+				window.addEventListener(event, activate, listenerOptions);
 			}
-			if (matchMedia("(hover: none) and (pointer: coarse)").matches) {
+			if (touchAuto) {
 				window.addEventListener("deviceorientation", event => {
 					if (event.beta != null && event.gamma != null) activate();
-				}, options);
-				if ("requestPermission" in (window.DeviceOrientationEvent ?? {})) {
-					// A click can reach the fallback before the GPU layer is ready.
-					void import("img-auto-parallax").then(({ getGyroPermission, requestGyroPermission }) => {
-						image?.addEventListener("click", () => {
-							if (getGyroPermission() === "prompt") void requestGyroPermission();
-						}, { once: true, signal });
-					}).catch(error => console.warn("Banner gyro unavailable", error));
-				}
+				}, listenerOptions);
 			}
 		}
 

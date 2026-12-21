@@ -62,6 +62,21 @@
 .custom-md img {
   border-radius: 0.75rem;
 }
+.custom-md post-parallax {
+  display: block;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 0.75rem;
+  cursor: zoom-in;
+}
+.custom-md post-parallax > img-auto-parallax {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
 .custom-md hr {
   border-color: var(--line-divider);
   border-style: dashed;
