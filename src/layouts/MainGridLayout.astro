@@ -69,12 +69,14 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 </div>
 
 <!-- Banner -->
-{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`} style={`top: ${-bannerHeightExtend}vh`}>
+{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`}
+    style={{ top: `${-bannerHeightExtend}vh`, "--parallax-overlap": `${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem` }}>
     <ImageWrapper id="banner" alt="" class:list={["object-cover h-full transition duration-700 opacity-0 scale-105"]}
                   src={siteConfig.banner.src} position={siteConfig.banner.position}
                   width={BANNER_IMAGE_WIDTH} widths={BANNER_IMAGE_WIDTHS} sizes={BANNER_IMAGE_SIZES} picture avifQuality={BANNER_IMAGE_QUALITY} priority
     >
     </ImageWrapper>
+    <span class="parallax-hint" aria-hidden="true"></span>
 </div>}
 
 <script>

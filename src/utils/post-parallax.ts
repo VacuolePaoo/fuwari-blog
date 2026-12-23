@@ -48,6 +48,13 @@ if (
 				if (!this.layer) {
 					this.layer = createParallaxLayer(parallaxConfig.article);
 					this.layer.setAttribute("src-depth", depth);
+					// Cached Markdown may predate the hint. Attach it once per image.
+					if (!this.querySelector(":scope > .parallax-hint")) {
+						const hint = document.createElement("span");
+						hint.className = "parallax-hint";
+						hint.setAttribute("aria-hidden", "true");
+						this.append(hint);
+					}
 				}
 				if (this.layer.getAttribute("src") !== image.currentSrc) {
 					this.layer.setAttribute("src", image.currentSrc);

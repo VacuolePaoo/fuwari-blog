@@ -747,7 +747,7 @@ function createViewerItem(image: HTMLImageElement) {
 
 // 只在点击可预览的图片时请求查看器。事件委托兼容 Swup 替换正文。
 document.addEventListener("click", async (event) => {
-	const image = event.target instanceof Element && event.target.matches("post-parallax > img-auto-parallax")
+	const image = event.target instanceof Element && event.target.matches("post-parallax > :is(img-auto-parallax, .parallax-hint)")
 		? event.target.parentElement?.querySelector("img")
 		: event.target;
 	if (!(image instanceof HTMLImageElement) || !image.matches(".custom-md img, #post-cover img")
