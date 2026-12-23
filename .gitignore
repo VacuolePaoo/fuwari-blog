@@ -31,5 +31,6 @@ bun.lockb
 yarn.lock
 
 # ide
+.obsidian/
 .idea
 *.iml
