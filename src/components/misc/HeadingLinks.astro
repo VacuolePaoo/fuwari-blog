@@ -36,8 +36,9 @@ if (document.documentElement.dataset.headingLinksReady !== "true") {
 
         if (!control.isConnected || attempts.get(control) !== attempt) return;
         control.dataset.copyState = result;
-        const subject = button ? "文章分享文案" : "标题链接";
-        void showNavbarNotice({ message: subject + (result === "success" ? "已复制" : "复制失败") });
+        if (button) {
+            void showNavbarNotice({ message: "文章分享文案" + (result === "success" ? "已复制" : "复制失败") });
+        }
 
         window.setTimeout(() => {
             if (attempts.get(control) !== attempt) return;

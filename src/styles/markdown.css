@@ -62,13 +62,13 @@ button[data-share-text] {
     h1, h2, h3, h4, h5, h6 {
         a.anchor {
             @apply inline-grid place-items-center rounded-md select-none no-underline text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)];
+            width: 1lh;
+            height: 1lh;
             margin-left: 0.25em;
-            padding: 0.1em;
-            margin-block: -0.1em;
-            vertical-align: -0.17em;
+            vertical-align: top;
 
             .anchor-icon { @apply icon-[tabler--pin]; }
-            &::before { @apply icon-[tabler--check-filled]; }
+            &::before { @apply icon-[tabler--copy-check]; }
         }
 
         @media (hover: hover) {
@@ -80,19 +80,39 @@ button[data-share-text] {
     }
 
     a:not(.no-styling) {
-        @apply relative bg-none link font-medium text-[var(--primary-text)]
-        underline decoration-[var(--link-underline)] decoration-1 decoration-dashed underline-offset-4;
-        box-decoration-break: clone;
-        -webkit-box-decoration-break: clone;
+        @apply relative bg-none font-medium text-[var(--primary-text)] no-underline;
         display: inline-block;
-        /* 预留底部虚线的边框高度，避免 hover 时行高增加导致下方内容位移 */
-        border-bottom: 1px dashed transparent;
+        z-index: 0;
+        line-height: 1.5;
+        padding: 0 0.25rem;
+        margin: 0 -0.25rem;
+        /* 下划线本体：静止时是 1.5px 实线，悬浮时从底部向上长高并变为圆角矩形 */
+        transition: color 180ms ease-out;
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1.5px;
+            z-index: -1;
+            height: 1.5px;
+            border-radius: 0.375rem;
+            background: var(--link-underline);
+            pointer-events: none;
+            transition: height 180ms ease-out, background-color 180ms ease-out;
+        }
 
         &:hover, &:active {
-            @apply decoration-transparent;
-            background: var(--btn-plain-bg-hover);
-            border-bottom-color: var(--link-hover);
-            text-decoration: none;
+            &::before {
+                height: calc(100% + 3px);
+                background: var(--btn-plain-bg-hover);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+            &::before { transition: none; }
         }
     }
 
