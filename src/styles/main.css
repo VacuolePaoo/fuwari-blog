@@ -8,7 +8,7 @@
     display: block;
     position: absolute;
     z-index: 1;
-    bottom: calc(var(--parallax-overlap, 0rem) + var(--hint-inset));
+    bottom: var(--hint-inset);
     right: var(--hint-inset);
     width: var(--hint-size);
     height: var(--hint-size);
@@ -49,6 +49,13 @@
             opacity: 1;
             translate: 0;
         }
+    }
+}
+
+/* 视口不够宽时主内容卡片会延伸到右下角，角标回退到卡片上方避免被遮挡 */
+@media (width < 78rem) {
+    #banner-wrapper:has(img-auto-parallax[data-state="ready"]) > .parallax-hint {
+        bottom: calc(var(--parallax-overlap, 0rem) + var(--hint-inset));
     }
 }
 
