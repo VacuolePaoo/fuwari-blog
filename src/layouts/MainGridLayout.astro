@@ -63,7 +63,7 @@ const showTOC = siteConfig.toc.enable && siteConfig.toc.depth > 0 && headings.le
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
 <div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
-    <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
+    <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-[opacity,translate]">
         <Navbar></Navbar>
     </div>
 </div>
