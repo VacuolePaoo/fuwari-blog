@@ -1,5 +1,6 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { Icon } from "astro-icon/components";
 import TOC from "./TOC.astro";
 import WidgetLayout from "./WidgetLayout.astro";
 
@@ -12,9 +13,114 @@ interface Props {
 const { headings = [], class: className, style } = Astro.props;
 ---
 <WidgetLayout id="toc-widget" name="目录" isCollapsed={false} class={className} style={style}>
+    <button slot="action" type="button" class="toc-progress-btn" aria-label="回到顶部">
+        <span class="toc-progress-ring" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none">
+                <circle class="toc-progress-circle" cx="10" cy="10" r="8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="50.265" stroke-dashoffset="50.265" transform="rotate(-90 10 10)" opacity="0"></circle>
+            </svg>
+        </span>
+        <span class="toc-top-icon" aria-hidden="true">
+            <Icon name="tabler:arrow-up" />
+        </span>
+    </button>
     <div id="toc-inner-wrapper" class="relative isolate w-full toc-scroll-area overflow-x-hidden overflow-y-auto hide-scrollbar">
         <div id="toc" class="w-full">
             <TOC headings={headings}></TOC>
         </div>
     </div>
 </WidgetLayout>
+
+<style>
+    .toc-progress-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 1.75rem;
+        height: 1.75rem;
+        overflow: hidden;
+        border-radius: 9999px;
+        color: var(--primary);
+        background-color: transparent;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 悬浮背景原地渐显，不参与任何位移动画 */
+    .toc-progress-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-color: var(--btn-plain-bg-hover);
+        opacity: 0;
+        transition: opacity 200ms ease;
+        pointer-events: none;
+    }
+
+    .toc-progress-btn:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+
+    .toc-progress-ring,
+    .toc-top-icon {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .toc-progress-ring {
+        transition: opacity 140ms ease;
+    }
+
+    .toc-progress-ring :global(svg) {
+        display: block;
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .toc-progress-circle {
+        transition: stroke-dashoffset 120ms linear, opacity 180ms ease;
+    }
+
+    .toc-top-icon {
+        opacity: 0;
+        transform: translateY(0.55rem);
+        transition: opacity 180ms ease, transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .toc-top-icon :global(svg) {
+        display: block;
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    .toc-progress-btn:hover::before,
+    .toc-progress-btn:focus-visible::before {
+        opacity: 1;
+    }
+
+    .toc-progress-btn:hover .toc-progress-ring,
+    .toc-progress-btn:focus-visible .toc-progress-ring {
+        opacity: 0;
+    }
+
+    .toc-progress-btn:hover .toc-top-icon,
+    .toc-progress-btn:focus-visible .toc-top-icon {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .toc-progress-btn::before,
+        .toc-progress-ring,
+        .toc-progress-circle,
+        .toc-top-icon {
+            transition-duration: 0.01ms;
+        }
+    }
+</style>
