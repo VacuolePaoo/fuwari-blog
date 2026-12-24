@@ -27,6 +27,13 @@
       description: 行之，皆为乐意
       date: 2026-12-20
       issue: https://github.com/VacuolePaoo/fuwari-blog/issues/9
+    - name: kzhik
+      url: https://www.kzhik.cn
+      avatar: avatars/friend-13.webp
+      description: EXPLORE THE WORLD!
+      feed: https://www.kzhik.cn/rss.xml
+      date: 2026-12-25
+      issue: https://github.com/VacuolePaoo/fuwari-blog/issues/13
 - category: 精选
   icon: tabler:sparkle-highlight
   links:
