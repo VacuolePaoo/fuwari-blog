@@ -746,6 +746,10 @@
 	font-size: 0.8125rem;
 }
 
+.twikoo .tk-comments .tk-submit-actions .tk-send {
+	font-size: 0.875rem;
+}
+
 .twikoo .tk-comments .tk-button--mini {
 	padding: 0.35rem 0.7rem;
 	border-radius: 0.5rem;
@@ -1493,7 +1497,7 @@
 	border-radius: 0;
 	background: transparent;
 	color: var(--tk-text-muted);
-	font-size: 0.8125rem;
+	font-size: 1rem;
 	font-weight: var(--font-weight-normal);
 	letter-spacing: 0.02em;
 	text-align: center;
@@ -1503,8 +1507,8 @@
 	@apply icon-[tabler--face-id-error];
 	content: "";
 	display: block;
-	width: 1.75rem;
-	height: 1.75rem;
+	width: 2.25rem;
+	height: 2.25rem;
 	background-color: var(--tk-text-muted);
 	opacity: 0.75;
 }
@@ -1592,7 +1596,7 @@
 	padding-top: 0;
 	border-top: 0;
 	color: var(--tk-text-muted);
-	font-size: 0.75rem;
+	font-size: 0.875rem;
 	font-weight: var(--font-weight-normal);
 	line-height: 1.4;
 	letter-spacing: 0.01em;
