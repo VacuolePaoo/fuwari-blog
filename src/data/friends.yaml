@@ -34,6 +34,13 @@
       feed: https://www.kzhik.cn/rss.xml
       date: 2026-12-25
       issue: https://github.com/VacuolePaoo/fuwari-blog/issues/13
+    - name: Nahida
+      url: https://nahida.im
+      avatar: avatars/friend-14.webp
+      description: 为世界上一切美好而战！
+      feed: https://nahida.im/rss.xml
+      date: 2026-12-25
+      issue: https://github.com/VacuolePaoo/fuwari-blog/issues/14
 - category: 精选
   icon: tabler:sparkle-highlight
   links:
